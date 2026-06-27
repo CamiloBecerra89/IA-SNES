@@ -1,0 +1,138 @@
+# 🎮 Entrenamiento RL por juego (SNES · gym-retro · PyTorch)
+
+Colección de **scripts de entrenamiento independientes**, uno por juego. Cada
+script entrena **un modelo único** para su juego y contiene **toda la
+arquitectura** (no dependen entre sí ni de ningún módulo compartido):
+
+| Script | Juego | Plataforma | Modelo de salida |
+|---|---|---|---|
+| `train_dkc2.py` | Donkey Kong Country 2 | SNES | `model_dkc2.pt` |
+| `train_smw.py`  | Super Mario World     | SNES | `model_smw.pt` |
+| `train_mmx.py`  | Mega Man X            | SNES | `model_mmx.pt` |
+| `train_mmx2.py` | Mega Man X2           | SNES | `model_mmx2.pt` |
+| `train_mmx3.py` | Mega Man X3           | SNES | `model_mmx3.pt` |
+
+> ⚠️ **Mega Man X4, X5, X6 son de PlayStation (PSX), no SNES.** No se incluye un
+> script SNES para ellos. Consulta **[`psx_games_guide.md`](psx_games_guide.md)**
+> para saber cómo adaptarlos manteniendo esta misma arquitectura.
+
+---
+
+## 🧩 Arquitectura (presente en CADA script)
+
+Cada archivo `train_*.py` implementa, de forma autocontenida:
+
+1. **PPO** (Proximal Policy Optimization) con red **Actor-Critic CNN** (GAE, clipping, entropía).
+2. **Action Masking** dependiente del estado del jugador (se enmascaran logits inválidos).
+3. **RAM Detection / Injection** — clase `RAM` con direcciones de memoria específicas del juego.
+4. **Reward Shaping** específico del juego en `StateAnalyzer.get_reward(...)`.
+5. **Curriculum Learning** — lista `STAGES` con etapas progresivas y su `skill`.
+6. **Parallel Training** — `SubprocVecEnv` casero con N workers en procesos separados.
+7. **League Training** — `LeagueManager`, pool de snapshots especializados por habilidad.
+8. **Prioritized Curriculum Scheduler** — `PrioritizedCurriculumScheduler`, rebalancea workers según tasa de fallo.
+
+Mapa de secciones dentro de cada script (busca los comentarios `SECCION N`):
+
+```
+SECCION 1  Mapa de RAM (RAM Detection)
+SECCION 2  StateAnalyzer (Action Masking + Reward Shaping)
+SECCION 3  Curriculum (STAGES + LEAGUE_SKILLS)
+SECCION 4  PrioritizedCurriculumScheduler
+SECCION 5  LeagueManager
+SECCION 6  ActorCritic (PPO)
+SECCION 7  RolloutBuffer + PPOTrainer
+SECCION 8  Entorno gym-retro + wrapper
+SECCION 9  SubprocVecEnv (Parallel Training)
+SECCION 10 Bucle de entrenamiento
+SECCION 11 CLI
+```
+
+---
+
+## ⚙️ Instalación
+
+```bash
+# Python 3.8 - 3.10 recomendado (gym-retro NO soporta 3.11+)
+python3.9 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Importar tus ROMs (gym-retro no incluye ROMs)
+
+```bash
+python3 -m retro.import /ruta/a/tus/roms/
+# Verificar juegos disponibles:
+python3 -c "import retro; print(retro.data.list_games())"
+```
+
+Los nombres de integración que esperan los scripts son:
+`DonkeyKongCountry2-Snes`, `SuperMarioWorld-Snes`, `MegaManX-Snes`,
+`MegaManX2-Snes`, `MegaManX3-Snes`. Si tu instalación usa otro nombre, edita
+la constante `RETRO_GAME` al inicio del script correspondiente.
+
+---
+
+## 🚀 Uso
+
+Cada script se ejecuta **por separado**:
+
+```bash
+# Entrenamiento real (requiere gym-retro + ROM importada)
+python3 train_dkc2.py --timesteps 2000000 --workers 8
+
+python3 train_mmx2.py --timesteps 3000000 --workers 12 --rollout 128
+```
+
+### Probar la arquitectura SIN ROM (modo simulado)
+
+Útil para validar que todo funciona antes de tener las ROMs/estados:
+
+```bash
+python3 train_smw.py --dry-run --workers 4 --timesteps 6000 --rollout 64
+```
+
+En `--dry-run` se usa un entorno simulado con RAM aleatoria: el bucle PPO,
+los workers paralelos, el scheduler y la liga funcionan igual, pero **no hay
+aprendizaje real del juego** (sirve solo de prueba de integración).
+
+### Ver el curriculum / habilidades de un juego
+
+```bash
+python3 train_mmx3.py --list-stages
+```
+
+### Argumentos de la CLI
+
+| Argumento | Defecto | Descripción |
+|---|---|---|
+| `--timesteps` | 2000000 | Pasos totales de entorno a recolectar |
+| `--workers` | 8 | Nº de entornos paralelos (procesos) |
+| `--rollout` | 128 | Pasos por worker antes de cada update PPO |
+| `--save` | `model_<juego>.pt` | Ruta del modelo de salida |
+| `--dry-run` | off | Entorno simulado, sin ROM |
+| `--list-stages` | off | Lista etapas y habilidades y sale |
+
+---
+
+## 💾 Save states (curriculum)
+
+El curriculum referencia archivos `.state` (p.ej. `mmx2_zero1.state`). Debes
+crearlos tú con gym-retro/RetroArch en los puntos del juego correspondientes y
+colocarlos donde gym-retro pueda encontrarlos (carpeta de integración del juego).
+Si un `.state` no existe, crea ese punto de guardado o ajusta la lista `STAGES`.
+
+> Las **direcciones de RAM** de cada juego ya están definidas dentro del script
+> (clase `RAM`). Ajústalas si tu versión/región de la ROM difiere.
+
+---
+
+## 🧠 Notas
+
+- **Un modelo por juego** (no hay modelo universal): cada `model_<juego>.pt`
+  se especializa solo en su título.
+- Snapshots de la liga se guardan en `league_<juego>/`.
+- Sin GPU funciona, pero es lento; instala el wheel CUDA de PyTorch para acelerar.
+- Los scripts fueron generados con `_generate_train_scripts.py` (incluido). Si
+  quieres regenerarlos tras editar la plantilla común:
+  `python3 _generate_train_scripts.py`.

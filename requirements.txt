@@ -1,0 +1,47 @@
+# =============================================================================
+# Dependencias para los scripts de entrenamiento RL (SNES con gym-retro)
+# =============================================================================
+# Instalacion recomendada en un entorno virtual con Python 3.8 - 3.10
+# (gym-retro NO soporta oficialmente Python 3.11+; usa 3.8/3.9/3.10).
+#
+#   python3.9 -m venv venv && source venv/bin/activate
+#   pip install -r requirements.txt
+# =============================================================================
+
+# --- RL / Deep Learning ---
+torch>=1.13            # PPO Actor-Critic (CPU o CUDA)
+numpy>=1.21,<2.0       # gym-retro es sensible a numpy 2.x; se recomienda 1.x
+
+# --- Emulacion / entorno ---
+gym-retro==0.8.0       # Emulador SNES/Genesis/etc. (paquete: 'retro')
+gym==0.21.0            # API de entornos (compatible con gym-retro 0.8)
+
+# --- Procesamiento de imagen (preprocesado de frames) ---
+opencv-python>=4.5
+
+# =============================================================================
+# NOTAS IMPORTANTES
+# -----------------------------------------------------------------------------
+# 1) gym-retro NO incluye las ROMs. Debes proveer tus ROMs legales y
+#    importarlas:
+#        python3 -m retro.import /ruta/a/tus/roms/
+#
+# 2) Integraciones esperadas por estos scripts (nombre de juego en retro):
+#        DonkeyKongCountry2-Snes   (train_dkc2.py)
+#        SuperMarioWorld-Snes      (train_smw.py)
+#        MegaManX-Snes             (train_mmx.py)
+#        MegaManX2-Snes            (train_mmx2.py)
+#        MegaManX3-Snes            (train_mmx3.py)
+#    Algunos nombres pueden variar segun tu version de gym-retro / integraciones.
+#    Verifica con:  python3 -c "import retro; print(retro.data.list_games())"
+#
+# 3) Si una integracion no existe en tu instalacion, puedes crear una
+#    integracion custom (data.json con punteros de RAM + .state) en la
+#    carpeta de integraciones de retro. Las direcciones de RAM ya estan
+#    definidas dentro de cada script (clase RAM).
+#
+# 4) Sin GPU el entrenamiento funciona pero es lento. Para CUDA instala el
+#    wheel de torch correspondiente a tu version de CUDA desde pytorch.org.
+#
+# 5) Megaman X4 / X5 / X6 son de PlayStation, NO de SNES. Ver psx_games_guide.md
+# =============================================================================
