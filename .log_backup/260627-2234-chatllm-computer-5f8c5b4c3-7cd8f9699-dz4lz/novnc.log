@@ -1,0 +1,17 @@
+Warning: could not find self.pem
+Using local websockify at /opt/noVNC/utils/websockify/run
+Starting webserver and WebSockets proxy on port 6080
+WebSocket server settings:
+  - Listen on :6080
+  - Web server. Web root: /opt/noVNC
+  - No SSL/TLS support (no cert file)
+  - proxying from :6080 to localhost:5900
+
+
+Navigate to this URL:
+
+    http://chatllm-computer-5f8c5b4c3-7cd8f9699-dz4lz:6080/vnc.html?host=chatllm-computer-5f8c5b4c3-7cd8f9699-dz4lz&port=6080
+
+Press Ctrl-C to exit
+
+

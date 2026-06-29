@@ -1016,10 +1016,199 @@ STAGES_MMX3 = '''[
 LEAGUE_MMX3 = '["movement", "advanced_movement", "ride_armor", "hyper_chip", "zero", "vile", "boss"]'
 
 
+ANALYZER_DKC1 = '''class StateAnalyzer:
+    """Donkey Kong Country 1 (Donkey & Diddy).
+    Habilidades clave: roll-jump (rodar y saltar para cruzar huecos),
+    animal buddies (Rambi, Enguarde, Expresso, Winky), barriles-canon,
+    minecart, y patrones de boss (Very Gnawty, Master Necky, K. Rool)."""
+
+    def __init__(self):
+        self.in_barrel_frames = 0
+        self.minecart_frames = 0
+        self.distance_history = deque(maxlen=120)
+
+    def update(self, ram):
+        if ram[RAM.IN_BARREL] == 0x01:
+            self.in_barrel_frames += 1
+        else:
+            self.in_barrel_frames = 0
+        if ram[RAM.IN_MINECART] == 0x01:
+            self.minecart_frames += 1
+        else:
+            self.minecart_frames = 0
+
+    def get_action_mask(self, ram):
+        mask = np.ones(N_ACTIONS, dtype=np.float32)
+        # Dentro de un barril-canon solo importa disparar (A); bloquear mov.
+        if ram[RAM.IN_BARREL] == 0x01:
+            mask[1] = mask[2] = mask[3] = mask[4] = 0  # sin mov. direccional
+            mask[8] = 0                                 # sin dash/roll
+            mask[5] = 1                                 # A = disparar barril
+            mask[11] = 0                                # sin team-up en barril
+        # En minecart: solo saltar (A) y avanzar; bloquear retroceso/agacharse
+        if ram[RAM.IN_MINECART] == 0x01:
+            mask[1] = 0     # no izquierda
+            mask[4] = 0     # no abajo
+            mask[5] = 1     # salto disponible
+        return mask
+
+    def get_reward(self, ram, prev_ram):
+        reward = 0.0
+        px = ram[RAM.X_POS_LO] + ram[RAM.X_POS_HI] * 256
+        ppx = prev_ram[RAM.X_POS_LO] + prev_ram[RAM.X_POS_HI] * 256
+        reward += (px - ppx) * 0.1                      # progreso horizontal
+        self.distance_history.append(px)
+        # Recoger bananas
+        if ram[RAM.BANANAS] > prev_ram[RAM.BANANAS]:
+            reward += 0.5
+        # Perdida de vida
+        if ram[RAM.LIVES] < prev_ram[RAM.LIVES]:
+            reward -= 25.0
+        # Perder un companero (Kong activo cambia / pierde a uno)
+        if ram[RAM.KONG_COUNT] < prev_ram[RAM.KONG_COUNT]:
+            reward -= 10.0
+        # Montar un animal buddy
+        if ram[RAM.ANIMAL_BUDDY] > 0 and prev_ram[RAM.ANIMAL_BUDDY] == 0:
+            reward += 8.0
+        # Dano al boss
+        if ram[RAM.BOSS_HP] < prev_ram[RAM.BOSS_HP]:
+            reward += 12.0
+        # Bonus por lanzamiento de barril exitoso
+        if prev_ram[RAM.IN_BARREL] == 0x01 and ram[RAM.IN_BARREL] == 0x00:
+            reward += 3.0
+        # Sobrevivir tramos de minecart es valioso
+        if self.minecart_frames > 0 and ram[RAM.IN_MINECART] == 0x01:
+            reward += 0.05
+        return reward'''
+
+RAM_DKC1 = '''    X_POS_LO, X_POS_HI = 0x0AF9, 0x0AFA
+    Y_POS_LO, Y_POS_HI = 0x0AFD, 0x0AFE
+    LIVES              = 0x05F6
+    BANANAS            = 0x05F4
+    KONG_COUNT         = 0x0598   # numero de Kongs en juego (1 o 2)
+    ANIMAL_BUDDY       = 0x0AA0   # 0=ninguno, >0 = montando un animal
+    IN_BARREL          = 0x00A0
+    IN_MINECART        = 0x0AB2
+    BOSS_HP            = 0x0E20
+    BOSS_VULNERABLE    = 0x0E24'''
+
+STAGES_DKC1 = '''[
+    {"name": "DKC1: Jungle Hijinxs",  "save_state": "dkc1_jungle.state",  "priority": 1.0, "skill": "movement"},
+    {"name": "DKC1: Reptile Rumble",  "save_state": "dkc1_reptile.state", "priority": 1.3, "skill": "animal_buddy"},
+    {"name": "DKC1: Mine Cart Carnage","save_state": "dkc1_minecart.state","priority": 1.8, "skill": "minecart"},
+    {"name": "DKC1: Barrel Cannon Cy.","save_state": "dkc1_barrel.state",  "priority": 2.0, "skill": "barrel_cannon"},
+    {"name": "DKC1: Master Necky",    "save_state": "dkc1_necky.state",   "priority": 2.4, "skill": "boss"},
+    {"name": "DKC1: K. Rool Final",   "save_state": "dkc1_krool.state",   "priority": 3.0, "skill": "boss"},
+]'''
+
+LEAGUE_DKC1 = '["movement", "animal_buddy", "minecart", "barrel_cannon", "boss"]'
+
+
+ANALYZER_DKC3 = '''class StateAnalyzer:
+    """Donkey Kong Country 3 (Dixie & Kiddy).
+    Habilidades clave: Dixie helicopter-spin (planeo), Kiddy water-skip
+    (rebotar sobre el agua), team-up throw, animal buddies (Ellie, Squitter,
+    Parry, Squawks), barriles-canon y bosses (Belcha, Arich, KAOS, Baron)."""
+
+    def __init__(self):
+        self.in_barrel_frames = 0
+        self.helicopter_frames = 0
+        self.distance_history = deque(maxlen=120)
+
+    def update(self, ram):
+        if ram[RAM.IN_BARREL] == 0x01:
+            self.in_barrel_frames += 1
+        else:
+            self.in_barrel_frames = 0
+        if ram[RAM.HELICOPTER_SPIN] == 0x01:
+            self.helicopter_frames += 1
+        else:
+            self.helicopter_frames = 0
+
+    def get_action_mask(self, ram):
+        mask = np.ones(N_ACTIONS, dtype=np.float32)
+        # Dentro de barril-canon: solo disparar
+        if ram[RAM.IN_BARREL] == 0x01:
+            mask[1] = mask[2] = mask[3] = mask[4] = 0
+            mask[8] = 0
+            mask[5] = 1
+            mask[11] = 0
+        # Helicopter-spin (Dixie): SPECIAL solo si Dixie es lider
+        if ram[RAM.ACTIVE_KONG] != 0x00:    # 0 = Dixie
+            mask[11] = 0
+        # Team-up throw requiere ambos Kongs presentes
+        if ram[RAM.KONG_COUNT] < 2:
+            mask[6] = 0     # B (throw) deshabilitado en solitario
+        return mask
+
+    def get_reward(self, ram, prev_ram):
+        reward = 0.0
+        px = ram[RAM.X_POS_LO] + ram[RAM.X_POS_HI] * 256
+        ppx = prev_ram[RAM.X_POS_LO] + prev_ram[RAM.X_POS_HI] * 256
+        reward += (px - ppx) * 0.1
+        self.distance_history.append(px)
+        # Recoger bananas / bear coins
+        if ram[RAM.BANANAS] > prev_ram[RAM.BANANAS]:
+            reward += 0.5
+        if ram[RAM.BEAR_COINS] > prev_ram[RAM.BEAR_COINS]:
+            reward += 1.0
+        # Perdida de vida
+        if ram[RAM.LIVES] < prev_ram[RAM.LIVES]:
+            reward -= 25.0
+        # Perder un companero Kong
+        if ram[RAM.KONG_COUNT] < prev_ram[RAM.KONG_COUNT]:
+            reward -= 10.0
+        # Montar un animal buddy
+        if ram[RAM.ANIMAL_BUDDY] > 0 and prev_ram[RAM.ANIMAL_BUDDY] == 0:
+            reward += 8.0
+        # Dano al boss
+        if ram[RAM.BOSS_HP] < prev_ram[RAM.BOSS_HP]:
+            reward += 12.0
+        if ram[RAM.BOSS_VULNERABLE] == 0x01 and ram[RAM.BOSS_HP] < prev_ram[RAM.BOSS_HP]:
+            reward += 4.0
+        # Bonus por lanzamiento de barril exitoso
+        if prev_ram[RAM.IN_BARREL] == 0x01 and ram[RAM.IN_BARREL] == 0x00:
+            reward += 3.0
+        # Planeo controlado de Dixie sobre huecos (helicopter-spin)
+        if self.helicopter_frames > 10:
+            reward += 0.02 * self.helicopter_frames
+        return reward'''
+
+RAM_DKC3 = '''    X_POS_LO, X_POS_HI = 0x0AF9, 0x0AFA
+    Y_POS_LO, Y_POS_HI = 0x0AFD, 0x0AFE
+    LIVES              = 0x0599
+    BANANAS            = 0x05F4
+    BEAR_COINS         = 0x05F8
+    KONG_COUNT         = 0x0598   # numero de Kongs (1 o 2)
+    ACTIVE_KONG        = 0x08A6   # 0 = Dixie, 1 = Kiddy
+    ANIMAL_BUDDY       = 0x0AA0   # 0=ninguno, >0 = montando un animal
+    HELICOPTER_SPIN    = 0x0AB0   # 0x01 = Dixie planeando
+    IN_BARREL          = 0x00A0
+    BOSS_HP            = 0x0F20
+    BOSS_VULNERABLE    = 0x0F24'''
+
+STAGES_DKC3 = '''[
+    {"name": "DKC3: Lakeside Limbo",   "save_state": "dkc3_lakeside.state", "priority": 1.0, "skill": "movement"},
+    {"name": "DKC3: Doorstop Dash",    "save_state": "dkc3_doorstop.state", "priority": 1.2, "skill": "helicopter"},
+    {"name": "DKC3: Tidal Trouble",    "save_state": "dkc3_tidal.state",    "priority": 1.4, "skill": "animal_buddy"},
+    {"name": "DKC3: Squeals on Wheels","save_state": "dkc3_squeals.state",  "priority": 1.9, "skill": "barrel_cannon"},
+    {"name": "DKC3: Belcha Boss",      "save_state": "dkc3_belcha.state",   "priority": 2.4, "skill": "boss"},
+    {"name": "DKC3: KAOS / Baron Final","save_state": "dkc3_kaos.state",    "priority": 3.0, "skill": "boss"},
+]'''
+
+LEAGUE_DKC3 = '["movement", "helicopter", "animal_buddy", "barrel_cannon", "boss"]'
+
+
 # =============================================================================
 # CONFIG POR JUEGO
 # =============================================================================
 GAMES = {
+    "train_dkc1.py": {
+        "GAME_CODE": "DKC1", "GAME_TITLE": "Donkey Kong Country",
+        "RETRO_GAME": "DonkeyKongCountry-Snes", "DEFAULT_STATE": "dkc1_jungle.state",
+        "RAM_CLASS": RAM_DKC1, "ANALYZER_CLASS": ANALYZER_DKC1,
+        "STAGES": STAGES_DKC1, "LEAGUE_SKILLS": LEAGUE_DKC1,
+    },
     "train_dkc2.py": {
         "GAME_CODE": "DKC2", "GAME_TITLE": "Donkey Kong Country 2",
         "RETRO_GAME": "DonkeyKongCountry2-Snes", "DEFAULT_STATE": "dkc2_pirate.state",
@@ -1049,6 +1238,12 @@ GAMES = {
         "RETRO_GAME": "MegaManX3-Snes", "DEFAULT_STATE": "mmx3_intro.state",
         "RAM_CLASS": RAM_MMX3, "ANALYZER_CLASS": ANALYZER_MMX3,
         "STAGES": STAGES_MMX3, "LEAGUE_SKILLS": LEAGUE_MMX3,
+    },
+    "train_dkc3.py": {
+        "GAME_CODE": "DKC3", "GAME_TITLE": "Donkey Kong Country 3",
+        "RETRO_GAME": "DonkeyKongCountry3-Snes", "DEFAULT_STATE": "dkc3_lakeside.state",
+        "RAM_CLASS": RAM_DKC3, "ANALYZER_CLASS": ANALYZER_DKC3,
+        "STAGES": STAGES_DKC3, "LEAGUE_SKILLS": LEAGUE_DKC3,
     },
 }
 

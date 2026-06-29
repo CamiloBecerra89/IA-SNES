@@ -27,7 +27,9 @@ opencv-python>=4.5
 #        python3 -m retro.import /ruta/a/tus/roms/
 #
 # 2) Integraciones esperadas por estos scripts (nombre de juego en retro):
+#        DonkeyKongCountry-Snes    (train_dkc1.py)
 #        DonkeyKongCountry2-Snes   (train_dkc2.py)
+#        DonkeyKongCountry3-Snes   (train_dkc3.py)
 #        SuperMarioWorld-Snes      (train_smw.py)
 #        MegaManX-Snes             (train_mmx.py)
 #        MegaManX2-Snes            (train_mmx2.py)

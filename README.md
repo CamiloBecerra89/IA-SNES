@@ -6,7 +6,9 @@ arquitectura** (no dependen entre sí ni de ningún módulo compartido):
 
 | Script | Juego | Plataforma | Modelo de salida |
 |---|---|---|---|
+| `train_dkc1.py` | Donkey Kong Country   | SNES | `model_dkc1.pt` |
 | `train_dkc2.py` | Donkey Kong Country 2 | SNES | `model_dkc2.pt` |
+| `train_dkc3.py` | Donkey Kong Country 3 | SNES | `model_dkc3.pt` |
 | `train_smw.py`  | Super Mario World     | SNES | `model_smw.pt` |
 | `train_mmx.py`  | Mega Man X            | SNES | `model_mmx.pt` |
 | `train_mmx2.py` | Mega Man X2           | SNES | `model_mmx2.pt` |
@@ -67,7 +69,8 @@ python3 -c "import retro; print(retro.data.list_games())"
 ```
 
 Los nombres de integración que esperan los scripts son:
-`DonkeyKongCountry2-Snes`, `SuperMarioWorld-Snes`, `MegaManX-Snes`,
+`DonkeyKongCountry-Snes`, `DonkeyKongCountry2-Snes`, `DonkeyKongCountry3-Snes`,
+`SuperMarioWorld-Snes`, `MegaManX-Snes`,
 `MegaManX2-Snes`, `MegaManX3-Snes`. Si tu instalación usa otro nombre, edita
 la constante `RETRO_GAME` al inicio del script correspondiente.
 

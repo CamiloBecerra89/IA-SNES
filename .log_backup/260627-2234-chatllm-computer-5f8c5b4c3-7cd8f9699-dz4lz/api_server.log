@@ -1,0 +1,268 @@
+/opt/computersetup/API_VENV/lib/python3.11/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.7.0) or chardet (7.4.3)/charset_normalizer (3.4.7) doesn't match a supported version!
+  warnings.warn(
+2026-06-27 22:12:55,032 - INFO - API Server starting up
+2026-06-27 22:12:55,034 - INFO - Initializing executor pools: threads=8
+2026-06-27 22:12:55,034 - INFO - API server startup: executor pools initialized
+2026-06-27 22:12:55,034 - INFO - Initializing interactive session cleanup task
+2026-06-27 22:12:56,478 - INFO - [None] :: [125066674394768] Request: GET /test
+2026-06-27 22:12:56,478 - INFO - [None] :: [125066674394768] Response: 200 in 0.00 seconds
+2026-06-27 22:12:56,478 - INFO - [None] :: [125066674394768] Response successfully processed
+2026-06-27 22:12:56,478 - INFO - [None] :: [125066674394768] Response flushed to socket: 21 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:12:58,180 - INFO - [afca0fb4-bb82-4a06-9dd0-40924fd5e02e] :: [125066674391056] Request: GET /test
+2026-06-27 22:12:58,180 - INFO - [afca0fb4-bb82-4a06-9dd0-40924fd5e02e] :: [125066674391056] Response: 200 in 0.00 seconds
+2026-06-27 22:12:58,180 - INFO - [afca0fb4-bb82-4a06-9dd0-40924fd5e02e] :: [125066674391056] Response successfully processed
+2026-06-27 22:12:58,181 - INFO - [afca0fb4-bb82-4a06-9dd0-40924fd5e02e] :: [125066674391056] Response flushed to socket: 21 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:12:58,194 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674389200] Request: POST /executeCommand
+2026-06-27 22:12:58,194 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674389200] Request body: {"command": "mkdir -p skills && find skills -maxdepth 1 -type l -lname \"/opt/system_skills/*\" -delete 2>/dev/null; true && ln -sf /opt/system_skills/create-skill skills/create-skill", "isolated": true}
+2026-06-27 22:12:58,212 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674389200] Response: 200 in 0.02 seconds
+2026-06-27 22:12:58,212 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674389200] Response successfully processed
+2026-06-27 22:12:58,212 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674389200] Response flushed to socket: 102 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:12:58,223 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674330384] Request: POST /executeCommand
+2026-06-27 22:12:58,223 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674330384] Request body: {"command": "mkdir -p conversation_skills && chmod 0755 conversation_skills && find conversation_skills -maxdepth 1 -type l -delete 2>/dev/null; true && chmod 0555 conversation_skills", "isolated": true}
+2026-06-27 22:12:58,236 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674330384] Response: 200 in 0.01 seconds
+2026-06-27 22:12:58,236 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674330384] Response successfully processed
+2026-06-27 22:12:58,236 - INFO - [bea66e40-44cb-4b96-8987-b6ba0ef088fc] :: [125066674330384] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:15:52,061 - INFO - [a49b3b09-620c-495c-8ad7-516d7098633d] :: [125066674394704] Request: GET /test
+2026-06-27 22:15:52,061 - INFO - [a49b3b09-620c-495c-8ad7-516d7098633d] :: [125066674394704] Response: 200 in 0.00 seconds
+2026-06-27 22:15:52,061 - INFO - [a49b3b09-620c-495c-8ad7-516d7098633d] :: [125066674394704] Response successfully processed
+2026-06-27 22:15:52,061 - INFO - [a49b3b09-620c-495c-8ad7-516d7098633d] :: [125066674394704] Response flushed to socket: 21 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:15:52,139 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332624] Request: POST /executeCommand
+2026-06-27 22:15:52,140 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332624] Request body: {"command": "mkdir -p skills && find skills -maxdepth 1 -type l -lname \"/opt/system_skills/*\" -delete 2>/dev/null; true && ln -sf /opt/system_skills/create-skill skills/create-skill", "isolated": true}
+2026-06-27 22:15:52,159 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332624] Response: 200 in 0.02 seconds
+2026-06-27 22:15:52,160 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332624] Response successfully processed
+2026-06-27 22:15:52,160 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332624] Response flushed to socket: 102 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:15:52,170 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674334672] Request: POST /executeCommand
+2026-06-27 22:15:52,170 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674334672] Request body: {"command": "mkdir -p conversation_skills && chmod 0755 conversation_skills && find conversation_skills -maxdepth 1 -type l -delete 2>/dev/null; true && chmod 0555 conversation_skills", "isolated": true}
+2026-06-27 22:15:52,187 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674334672] Response: 200 in 0.02 seconds
+2026-06-27 22:15:52,187 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674334672] Response successfully processed
+2026-06-27 22:15:52,187 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674334672] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,326 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674336528] Request: POST /executeCommand
+2026-06-27 22:16:32,326 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674336528] Request body: {"command": "mkdir -p /home/.logs", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:16:32,340 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674336528] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,340 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674336528] Response successfully processed
+2026-06-27 22:16:32,341 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674336528] Response flushed to socket: 100 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,349 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674339728] Request: POST /executeCommand
+2026-06-27 22:16:32,349 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674339728] Request body: {"command": "(cd /home/ubuntu && git rev-parse --is-inside-work-tree) 2> /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.err 1> /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.out ; echo $? > /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.retcode", "isolated": true, "timeout": 60, "allow_large_timeout": true}
+2026-06-27 22:16:32,360 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674339728] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,360 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674339728] Response successfully processed
+2026-06-27 22:16:32,361 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674339728] Response flushed to socket: 253 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,367 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474000] Request: POST /executeCommand
+2026-06-27 22:16:32,367 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474000] Request body: {"command": "cat /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.out;echo -n \"---FILE_SEPARATOR---\"; cat /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.err;", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:16:32,377 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474000] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,377 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474000] Response successfully processed
+2026-06-27 22:16:32,378 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474000] Response flushed to socket: 241 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,385 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Request: POST /executeCommand
+2026-06-27 22:16:32,385 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Request body: {"command": "cat /home/.logs/20260627-221632-f3634fb1e2b447769bd0191dc67b1ab6.retcode", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:16:32,394 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,394 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response successfully processed
+2026-06-27 22:16:32,394 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response flushed to socket: 127 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,402 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337168] Request: POST /executeCommand
+2026-06-27 22:16:32,402 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337168] Request body: {"command": "ls /home/ubuntu/.abacus.donotdelete", "isolated": true, "timeout": 30, "allow_large_timeout": true}
+2026-06-27 22:16:32,411 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337168] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,411 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337168] Response successfully processed
+2026-06-27 22:16:32,411 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337168] Response flushed to socket: 106 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:32,418 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332176] Request: POST /executeCommand
+2026-06-27 22:16:32,419 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332176] Request body: {"command": "find /home/ubuntu -maxdepth 3 -name .abacus.donotdelete -type f -print -quit", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:16:32,427 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332176] Response: 200 in 0.01 seconds
+2026-06-27 22:16:32,427 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332176] Response successfully processed
+2026-06-27 22:16:32,427 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674332176] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:37,567 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674330832] Request: POST /executeCommand
+2026-06-27 22:16:37,568 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674330832] Request body: {"command": "cd /home/ubuntu && ls -la && echo \"---PY---\" && find . -maxdepth 2 -name \"*.py\" 2>/dev/null | head -50", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:16:37,583 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674330832] Response: 200 in 0.02 seconds
+2026-06-27 22:16:37,583 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674330832] Response successfully processed
+2026-06-27 22:16:37,584 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674330832] Response flushed to socket: 1200 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:16:40,290 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Request: POST /performFileOperation
+2026-06-27 22:16:40,291 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Request body: {"path": "/home/ubuntu/universal_snes_ai_extended.py", "command": "view_raw"}
+2026-06-27 22:16:40,292 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response: 200 in 0.00 seconds
+2026-06-27 22:16:40,292 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response successfully processed
+2026-06-27 22:16:40,292 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response flushed to socket: 27434 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:20:44,073 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674335760] Request: POST /executeCommand
+2026-06-27 22:20:44,073 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674335760] Request body: {"command": "if [ ! -d /home/ubuntu ]; then echo \"DIR_CREATED\"; fi && mkdir -p /home/ubuntu", "isolated": true}
+2026-06-27 22:20:44,088 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674335760] Response: 200 in 0.01 seconds
+2026-06-27 22:20:44,088 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674335760] Response successfully processed
+2026-06-27 22:20:44,088 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674335760] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:20:44,096 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674390672] Request: POST /performFileOperation
+2026-06-27 22:20:44,096 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674390672] Request body: {"path": "/home/ubuntu/_generate_train_scripts.py", "command": "overwrite", "file_text": "# -*- coding: utf-8 -*-\n\"\"\"\nGenerador de los 5 scripts de entrenamiento independientes.\nCada script comparte la MISMA arquitectura completa (PPO, Action Masking,\nRAM Detection, Reward Shaping, Curriculum Learning, Parallel Training,\nLeague Training, Prioritized Curriculum Scheduler) pero personalizada por juego.\n\nEjecuta:  python3 _generate_train_scripts.py\nProduce:  train_dkc2.py, train_smw.py, train_mmx.py, train_mmx2.py, train_mmx3.py\n\"\"\"\nimport os\n\nOUT_DIR = os.path.dirname(os.path.abspath(__file__))\n\n# =============================================================================\n# PLANTILLA COM\u00daN  (tokens @@...@@ se reemplazan por juego)\n# ===============================================\n...(truncated)...\ntems():\n            code = code.replace(\"@@\" + tok + \"@@\", val)\n        path = os.path.join(OUT_DIR, filename)\n        with open(path, \"w\", encoding=\"utf-8\") as f:\n            f.write(code)\n        print(f\"escrito: {path}  ({len(code.splitlines())} lineas)\")\n\n\nif __name__ == \"__main__\":\n    build()\n"}
+2026-06-27 22:20:44,097 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674390672] Response: 200 in 0.00 seconds
+2026-06-27 22:20:44,098 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674390672] Response successfully processed
+2026-06-27 22:20:44,098 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674390672] Response flushed to socket: 83 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:20:45,921 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Request: POST /executeCommand
+2026-06-27 22:20:45,921 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Request body: {"command": "cd /home/ubuntu && python3 _generate_train_scripts.py", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:20:45,972 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response: 200 in 0.05 seconds
+2026-06-27 22:20:45,972 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response successfully processed
+2026-06-27 22:20:45,972 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674389264] Response flushed to socket: 265 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:20:49,434 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473936] Request: POST /executeCommand
+2026-06-27 22:20:49,434 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473936] Request body: {"command": "cd /home/ubuntu && for f in train_dkc2.py train_smw.py train_mmx.py train_mmx2.py train_mmx3.py; do python3 -m py_compile \"$f\" && echo \"OK syntax: $f\"; done\necho \"--- list-stages test (no torch/retro needed) ---\"\npython3 train_mmx2.py --list-stages", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:20:52,181 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473936] Response: 200 in 2.75 seconds
+2026-06-27 22:20:52,181 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473936] Response successfully processed
+2026-06-27 22:20:52,181 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473936] Response flushed to socket: 829 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:20:56,212 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474192] Request: POST /executeCommand
+2026-06-27 22:20:56,213 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474192] Request body: {"command": "cd /home/ubuntu && python3 -c \"import torch; print('torch', torch.__version__)\" 2>&1 | head -1\necho \"--- dry-run short training ---\"\ntimeout 180 python3 train_mmx.py --dry-run --workers 4 --timesteps 6000 --rollout 64 2>&1 | tail -30", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:22:25,057 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474192] Response: 200 in 88.84 seconds
+2026-06-27 22:22:25,057 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474192] Response successfully processed
+2026-06-27 22:22:25,057 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672474192] Response flushed to socket: 1716 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:22:41,902 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473040] Request: POST /executeCommand
+2026-06-27 22:22:41,903 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473040] Request body: {"command": "if [ ! -d /home/ubuntu ]; then echo \"DIR_CREATED\"; fi && mkdir -p /home/ubuntu", "isolated": true}
+2026-06-27 22:22:41,922 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473040] Response: 200 in 0.02 seconds
+2026-06-27 22:22:41,922 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473040] Response successfully processed
+2026-06-27 22:22:41,922 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473040] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:22:41,929 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672478288] Request: POST /performFileOperation
+2026-06-27 22:22:41,929 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672478288] Request body: {"path": "/home/ubuntu/requirements.txt", "command": "overwrite", "file_text": "# =============================================================================\n# Dependencias para los scripts de entrenamiento RL (SNES con gym-retro)\n# =============================================================================\n# Instalacion recomendada en un entorno virtual con Python 3.8 - 3.10\n# (gym-retro NO soporta oficialmente Python 3.11+; usa 3.8/3.9/3.10).\n#\n#   python3.9 -m venv venv && source venv/bin/activate\n#   pip install -r requirements.txt\n# =============================================================================\n\n# --- RL / Deep Learning ---\ntorch>=1.13            # PPO Actor-Critic (CPU o CUDA)\nnumpy>=1.21,<2.0       # gym-retro es sensible a numpy 2.x; se recomi\n...(truncated)...\nl entrenamiento funciona pero es lento. Para CUDA instala el\n#    wheel de torch correspondiente a tu version de CUDA desde pytorch.org.\n#\n# 5) Megaman X4 / X5 / X6 son de PlayStation, NO de SNES. Ver psx_games_guide.md\n# =============================================================================\n"}
+2026-06-27 22:22:41,930 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672478288] Response: 200 in 0.00 seconds
+2026-06-27 22:22:41,930 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672478288] Response successfully processed
+2026-06-27 22:22:41,930 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672478288] Response flushed to socket: 73 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:23:12,430 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479440] Request: POST /executeCommand
+2026-06-27 22:23:12,430 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479440] Request body: {"command": "if [ ! -d /home/ubuntu ]; then echo \"DIR_CREATED\"; fi && mkdir -p /home/ubuntu", "isolated": true}
+2026-06-27 22:23:12,445 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479440] Response: 200 in 0.01 seconds
+2026-06-27 22:23:12,445 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479440] Response successfully processed
+2026-06-27 22:23:12,445 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479440] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:23:12,466 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672476368] Request: POST /performFileOperation
+2026-06-27 22:23:12,466 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672476368] Request body: {"path": "/home/ubuntu/README.md", "command": "overwrite", "file_text": "# \ud83c\udfae Entrenamiento RL por juego (SNES \u00b7 gym-retro \u00b7 PyTorch)\n\nColecci\u00f3n de **scripts de entrenamiento independientes**, uno por juego. Cada\nscript entrena **un modelo \u00fanico** para su juego y contiene **toda la\narquitectura** (no dependen entre s\u00ed ni de ning\u00fan m\u00f3dulo compartido):\n\n| Script | Juego | Plataforma | Modelo de salida |\n|---|---|---|---|\n| `train_dkc2.py` | Donkey Kong Country 2 | SNES | `model_dkc2.pt` |\n| `train_smw.py`  | Super Mario World     | SNES | `model_smw.pt` |\n| `train_mmx.py`  | Mega Man X            | SNES | `model_mmx.pt` |\n| `train_mmx2.py` | Mega Man X2           | SNES | `model_mmx2.pt` |\n| `train_mmx3.py` | Mega Man X3           | SNES | `model_mmx3.pt` |\n\n> \u26a0\ufe0f **\n...(truncated)...\ne la liga se guardan en `league_<juego>/`.\n- Sin GPU funciona, pero es lento; instala el wheel CUDA de PyTorch para acelerar.\n- Los scripts fueron generados con `_generate_train_scripts.py` (incluido). Si\n  quieres regenerarlos tras editar la plantilla com\u00fan:\n  `python3 _generate_train_scripts.py`.\n"}
+2026-06-27 22:23:12,467 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672476368] Response: 200 in 0.00 seconds
+2026-06-27 22:23:12,467 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672476368] Response successfully processed
+2026-06-27 22:23:12,467 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672476368] Response flushed to socket: 66 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:00,269 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479632] Request: POST /executeCommand
+2026-06-27 22:24:00,269 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479632] Request body: {"command": "if [ ! -d /home/ubuntu ]; then echo \"DIR_CREATED\"; fi && mkdir -p /home/ubuntu", "isolated": true}
+2026-06-27 22:24:00,283 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479632] Response: 200 in 0.01 seconds
+2026-06-27 22:24:00,284 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479632] Response successfully processed
+2026-06-27 22:24:00,284 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672479632] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:00,296 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481808] Request: POST /performFileOperation
+2026-06-27 22:24:00,296 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481808] Request body: {"path": "/home/ubuntu/psx_games_guide.md", "command": "overwrite", "file_text": "# \ud83c\udfae Gu\u00eda: Mega Man X4, X5, X6 (PlayStation) con gym-retro\n\n## \u26a0\ufe0f Lo primero: NO son juegos de SNES\n\n| Juego | Plataforma real | \u00bfEncaja en los scripts SNES de este repo? |\n|---|---|---|\n| Mega Man X1 / X2 / X3 | **SNES** | \u2705 S\u00ed (`train_mmx.py`, `train_mmx2.py`, `train_mmx3.py`) |\n| **Mega Man X4** | **PlayStation (PSX)** | \u274c No directamente |\n| **Mega Man X5** | **PlayStation (PSX)** | \u274c No directamente |\n| **Mega Man X6** | **PlayStation (PSX)** | \u274c No directamente |\n\nLos scripts `train_*.py` est\u00e1n construidos para la **arquitectura SNES**:\n`retro.make(game=\"...-Snes\")`, mapas de RAM de 16-bit (`0x0000`\u2013`0xFFFF`) y un\ncore de emulaci\u00f3n SNES. **X4/X5/X6 corren en PlayStation**, que tiene otr\n...(truncated)...\ngo) es portable sin cambios.\nEl esfuerzo de portar X4/X5/X6 est\u00e1 en (1) la capa de emulaci\u00f3n PSX y (2)\nmapear la RAM de cada juego. Una vez resuelto eso, copia un `train_mmx*.py`,\nsustituye SECCIONES 1, 2, 3 y 8, y tendr\u00e1s `train_mmx4.py`, `train_mmx5.py`,\n`train_mmx6.py` con la misma arquitectura.\n"}
+2026-06-27 22:24:00,297 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481808] Response: 200 in 0.00 seconds
+2026-06-27 22:24:00,297 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481808] Response successfully processed
+2026-06-27 22:24:00,297 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481808] Response flushed to socket: 75 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:00,304 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672483856] Request: POST /convertMarkdownToPdf
+2026-06-27 22:24:00,304 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672483856] Request body: {"markdown_file": "/home/ubuntu/psx_games_guide.md", "output_pdf": "/home/ubuntu/psx_games_guide.pdf"}
+2026-06-27 22:24:01,783 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672483856] Response: 200 in 1.48 seconds
+2026-06-27 22:24:01,784 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672483856] Response successfully processed
+2026-06-27 22:24:01,784 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672483856] Response flushed to socket: 74 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:01,823 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481488] Request: POST /executeCommand
+2026-06-27 22:24:01,823 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481488] Request body: {"command": "test -f ~/psx_games_guide.pdf && echo \"exists\"", "isolated": true}
+2026-06-27 22:24:01,840 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481488] Response: 200 in 0.02 seconds
+2026-06-27 22:24:01,840 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481488] Response successfully processed
+2026-06-27 22:24:01,840 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672481488] Response flushed to socket: 20 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:01,865 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Request: POST /executeCommand
+2026-06-27 22:24:01,865 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Request body: {"command": "pandoc ~/psx_games_guide.md -o ~/psx_games_guide.docx", "isolated": true}
+2026-06-27 22:24:01,941 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response: 200 in 0.08 seconds
+2026-06-27 22:24:01,941 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response successfully processed
+2026-06-27 22:24:01,941 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672473488] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:01,998 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040133904] Request: POST /executeCommand
+2026-06-27 22:24:01,998 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040133904] Request body: {"command": "test -f ~/psx_games_guide.docx && echo \"exists\"", "isolated": true}
+2026-06-27 22:24:02,008 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040133904] Response: 200 in 0.01 seconds
+2026-06-27 22:24:02,008 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040133904] Response successfully processed
+2026-06-27 22:24:02,008 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040133904] Response flushed to socket: 20 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:06,770 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040110544] Request: POST /executeCommand
+2026-06-27 22:24:06,770 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040110544] Request body: {"command": "cd /home/ubuntu && git rev-parse --is-inside-work-tree 2>/dev/null || git init -q\ngit status --short 2>/dev/null | head\necho \"--- adding ---\"\ngit add train_dkc2.py train_smw.py train_mmx.py train_mmx2.py train_mmx3.py README.md requirements.txt psx_games_guide.md _generate_train_scripts.py 2>&1\ngit config user.email \"agent@abacus.ai\" 2>/dev/null; git config user.name \"Abacus Agent\" 2>/dev/null\ngit commit -q -m \"Add per-game RL training scripts (DKC2, SMW, MMX1-3) + docs + PSX guide\" 2>&1 | tail -3\necho \"--- done ---\"; ls -1 train_*.py README.md requirements.txt psx_games_guide.md", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:24:06,803 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040110544] Response: 200 in 0.03 seconds
+2026-06-27 22:24:06,804 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040110544] Response successfully processed
+2026-06-27 22:24:06,804 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067040110544] Response flushed to socket: 328 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:10,367 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067060380176] Request: POST /executeCommand
+2026-06-27 22:24:10,367 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067060380176] Request body: {"command": "cd /home/ubuntu && git log --oneline -1 2>&1", "timeout": 120, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:24:10,384 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067060380176] Response: 200 in 0.02 seconds
+2026-06-27 22:24:10,384 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067060380176] Response successfully processed
+2026-06-27 22:24:10,384 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067060380176] Response flushed to socket: 93 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,057 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672482384] Request: POST /executeCommand
+2026-06-27 22:24:16,058 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672482384] Request body: {"command": "mkdir -p /home/.logs", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,079 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672482384] Response: 200 in 0.02 seconds
+2026-06-27 22:24:16,080 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672482384] Response successfully processed
+2026-06-27 22:24:16,080 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066672482384] Response flushed to socket: 100 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,087 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038836240] Request: POST /executeCommand
+2026-06-27 22:24:16,087 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038836240] Request body: {"command": "(cd /home/ubuntu && git rev-list -1 --before=1782598592 HEAD) 2> /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.err 1> /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.out ; echo $? > /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.retcode", "isolated": true, "timeout": 60, "allow_large_timeout": true}
+2026-06-27 22:24:16,102 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038836240] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,102 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038836240] Response successfully processed
+2026-06-27 22:24:16,102 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038836240] Response flushed to socket: 253 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,111 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038839440] Request: POST /executeCommand
+2026-06-27 22:24:16,111 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038839440] Request body: {"command": "cat /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.out;echo -n \"---FILE_SEPARATOR---\"; cat /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.err;", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,122 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038839440] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,122 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038839440] Response successfully processed
+2026-06-27 22:24:16,122 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038839440] Response flushed to socket: 241 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,128 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038842000] Request: POST /executeCommand
+2026-06-27 22:24:16,128 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038842000] Request body: {"command": "cat /home/.logs/20260627-222416-c1539405d9e247e6a589d3a33f993325.retcode", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,138 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038842000] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,138 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038842000] Response successfully processed
+2026-06-27 22:24:16,138 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038842000] Response flushed to socket: 127 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,145 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038844496] Request: POST /executeCommand
+2026-06-27 22:24:16,145 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038844496] Request body: {"command": "mkdir -p /home/.logs", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,155 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038844496] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,155 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038844496] Response successfully processed
+2026-06-27 22:24:16,155 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038844496] Response flushed to socket: 100 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,161 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038837520] Request: POST /executeCommand
+2026-06-27 22:24:16,161 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038837520] Request body: {"command": "(cd /home/ubuntu && git rev-parse HEAD) 2> /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.err 1> /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.out ; echo $? > /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.retcode", "isolated": true, "timeout": 60, "allow_large_timeout": true}
+2026-06-27 22:24:16,169 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038837520] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,170 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038837520] Response successfully processed
+2026-06-27 22:24:16,170 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067038837520] Response flushed to socket: 253 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,177 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064080] Request: POST /executeCommand
+2026-06-27 22:24:16,177 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064080] Request body: {"command": "cat /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.out;echo -n \"---FILE_SEPARATOR---\"; cat /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.err;", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,186 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064080] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,187 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064080] Response successfully processed
+2026-06-27 22:24:16,187 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064080] Response flushed to socket: 241 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,193 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033067024] Request: POST /executeCommand
+2026-06-27 22:24:16,193 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033067024] Request body: {"command": "cat /home/.logs/20260627-222416-2346bda64aed46639660083ab93bf586.retcode", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,201 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033067024] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,201 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033067024] Response successfully processed
+2026-06-27 22:24:16,201 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033067024] Response flushed to socket: 127 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,209 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064400] Request: POST /executeCommand
+2026-06-27 22:24:16,209 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064400] Request body: {"command": "mkdir -p /home/.logs", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,218 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064400] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,218 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064400] Response successfully processed
+2026-06-27 22:24:16,218 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033064400] Response flushed to socket: 100 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,224 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039229136] Request: POST /executeCommand
+2026-06-27 22:24:16,224 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039229136] Request body: {"command": "(cd /home/ubuntu && git stash create -u) 2> /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.err 1> /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.out ; echo $? > /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.retcode", "isolated": true, "timeout": 60, "allow_large_timeout": true}
+2026-06-27 22:24:16,233 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039229136] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,233 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039229136] Response successfully processed
+2026-06-27 22:24:16,233 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039229136] Response flushed to socket: 253 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,242 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228048] Request: POST /executeCommand
+2026-06-27 22:24:16,242 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228048] Request body: {"command": "cat /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.out;echo -n \"---FILE_SEPARATOR---\"; cat /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.err;", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,251 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228048] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,251 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228048] Response successfully processed
+2026-06-27 22:24:16,251 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228048] Response flushed to socket: 241 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:16,257 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039236432] Request: POST /executeCommand
+2026-06-27 22:24:16,257 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039236432] Request body: {"command": "cat /home/.logs/20260627-222416-2f8439c07b0f442f8b824a3925ab233f.retcode", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:16,266 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039236432] Response: 200 in 0.01 seconds
+2026-06-27 22:24:16,266 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039236432] Response successfully processed
+2026-06-27 22:24:16,266 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039236432] Response flushed to socket: 127 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:38,118 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039310736] Request: POST /executeCommand
+2026-06-27 22:24:38,118 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039310736] Request body: {"command": "find /home/ubuntu -maxdepth 3 -name .abacus.donotdelete -type f | head -1", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:38,135 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039310736] Response: 200 in 0.02 seconds
+2026-06-27 22:24:38,136 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039310736] Response successfully processed
+2026-06-27 22:24:38,136 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039310736] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:38,143 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039311888] Request: POST /executeCommand
+2026-06-27 22:24:38,143 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039311888] Request body: {"command": "mkdir -p '/home/ubuntu'", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:24:38,155 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039311888] Response: 200 in 0.01 seconds
+2026-06-27 22:24:38,156 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039311888] Response successfully processed
+2026-06-27 22:24:38,156 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039311888] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:24:38,163 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316304] Request: POST /performFileOperation
+2026-06-27 22:24:38,163 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316304] Request body: {"command": "overwrite", "path": "/home/ubuntu/.abacus.donotdelete", "file_text": "gAAAAABqQE2me-ochv1k9J0f5vOu9h4mX8g9JkjN_ofXXC9tFi9LmolMErzRffdBEPzgKlDM7b4P38dtX0W0EIxsXO83NHlEATL0znFh4UXFXP6xjfPX2_I="}
+2026-06-27 22:24:38,164 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316304] Response: 200 in 0.00 seconds
+2026-06-27 22:24:38,164 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316304] Response successfully processed
+2026-06-27 22:24:38,164 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316304] Response flushed to socket: 76 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:25:02,664 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316176] Request: POST /executeCommand
+2026-06-27 22:25:02,664 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316176] Request body: {"command": "ls /home/ubuntu/.abacus.donotdelete", "isolated": true, "timeout": 30, "allow_large_timeout": true}
+2026-06-27 22:25:02,682 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316176] Response: 200 in 0.02 seconds
+2026-06-27 22:25:02,682 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316176] Response successfully processed
+2026-06-27 22:25:02,682 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039316176] Response flushed to socket: 46 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:25:02,691 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228944] Request: POST /executeCommand
+2026-06-27 22:25:02,691 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228944] Request body: {"command": "cat /home/ubuntu/.abacus.donotdelete", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:25:02,709 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228944] Response: 200 in 0.02 seconds
+2026-06-27 22:25:02,709 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228944] Response successfully processed
+2026-06-27 22:25:02,709 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067039228944] Response flushed to socket: 134 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:25:02,719 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337488] Request: POST /executeCommand
+2026-06-27 22:25:02,719 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337488] Request body: {"command": "mkdir -p '/home/ubuntu'", "isolated": true, "timeout": 120, "allow_large_timeout": true}
+2026-06-27 22:25:02,732 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337488] Response: 200 in 0.01 seconds
+2026-06-27 22:25:02,732 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337488] Response successfully processed
+2026-06-27 22:25:02,732 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125066674337488] Response flushed to socket: 14 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:25:02,742 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033066384] Request: POST /performFileOperation
+2026-06-27 22:25:02,742 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033066384] Request body: {"command": "overwrite", "path": "/home/ubuntu/.abacus.donotdelete", "file_text": "gAAAAABqQE2-cz-z__V7q8eilBeuFwiC7s0MhaAGFx7D8-qmss6C1q7v0ONYcqPZ0gmKwd3FbdmW3nJ1f6TI3RzpptV4zCx3ySgaAJS28MqraqGrcH0O4jGf0MtsyDavMSwUHwdi-1FwiTK59lFEW9LGxqLnN0GhD2F1n_Ltf0Pl-z9hboNqSTF9nqfDkyzJ3ECfJpEPISQyhNZ0Ro_WvHwz2hV_I2jQXEWwvimy1LDIvWWipCtbWA7k4mUt8YhYZzqJ5DjBTMzOscOB_aGsMTLildqQDKhwWLQbEm0cNasJf-8WcCW_G5eJotYYuHHkPZfYx5i8jDEywEdVZ8DtvOv7ij4sqcXPNnvOMYnV2os9RTZEUAsBsR7Wcz63K3-RJ7cjHYvqcuLyWTBJbR6cxj28zxVjmTjSNpxVhTt5kVeqV710HnsW6V1lZAO3KRBX-13sSkT1sG5uFjAPA76UuD4vIQd0Jxydu3Hc_kPBhqsI5toAMgAl4Lq9YUeESzT7Dv65sPVecXoeiSGaLM451LpzdPXG-O_Y0QauNhQFO0mG7Ru_nSIdK3PZDt711hgPDsSIG6FMcyBDnPEtEN9sVqYKMM_EEcyWpf3uuc3vInP0C9TZlWHrtnuLBGYg-G_6znfv5tegy-oTf6TZqfXlxFJw2gA_YnhKoGyZUohOKmbxsnj0OmS4WwBTse5j\n...(truncated)...\nHDFDrwYUiCXXxhJ04oYCdiCtD4INlQgKH4L-0-EgBsgm1baPbdczi_Ktw8M_ypBCMsHbMi7G7W-drmjp8BaENKJSDgYzZXuLOLr0-lvIPW3Ryxo-kg0gww4SWEIDOqIIaCw4U7du5E5haV-7Bp1XP5fE7UDVQsj13q31xPncCl83uk5odTlWkimWaX0sfMmAACUkURsdc6bSVtzTol_tWWkNIjPmk30HOS2xlNoM0Kq8GhXeBp2iUrjRJPkzp55pQoAwoQ9DkvsoHpL49dgtYoFoUE5UTixIUdtzLfHu7Es="}
+2026-06-27 22:25:02,743 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033066384] Response: 200 in 0.00 seconds
+2026-06-27 22:25:02,743 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033066384] Response successfully processed
+2026-06-27 22:25:02,743 - INFO - [432df801-5b28-4da3-8540-9515d448384d] :: [125067033066384] Response flushed to socket: 76 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:34:14,136 - INFO - [-] :: [125066952276112] Request: POST /executeCommand
+2026-06-27 22:34:14,136 - INFO - [-] :: [125066952276112] Request body: {"command": "du -sb /home/ubuntu --exclude='.config/abacus-google-chrome' --exclude='.config/task-google-chrome' --exclude='.zipped_folders' --exclude='.shared_schema_files' --exclude='Shared' --exclude='skills' --exclude='.disabled_skills' --exclude='.memories' --exclude='conversation_skills' | cut -f1", "timeout": 60, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:34:14,160 - INFO - [-] :: [125066952276112] Response: 200 in 0.02 seconds
+2026-06-27 22:34:14,161 - INFO - [-] :: [125066952276112] Response successfully processed
+2026-06-27 22:34:14,161 - INFO - [-] :: [125066952276112] Response flushed to socket: 22 bytes, ready-to-flush gap 0.000s
+2026-06-27 22:34:14,164 - INFO - [-] :: [125067038032464] Request: POST /executeCommand
+2026-06-27 22:34:14,164 - INFO - [-] :: [125067038032464] Request body: {"command": "sudo sh -c \"tar --exclude='.config/abacus-google-chrome' --exclude='.config/task-google-chrome' --exclude='.zipped_folders' --exclude='.shared_schema_files' --exclude='Shared' --exclude='skills' --exclude='.disabled_skills' --exclude='.memories' --exclude='conversation_skills' --numeric-owner --sparse -cpf /tmp/home_data.tar -C /home/ubuntu . && chown ubuntu:ubuntu /tmp/home_data.tar\" && aws s3 cp /tmp/home_data.tar s3://reaicd-000-01-aws-us-west-2/33344040/convofiles/5f8c5b4c3/home_data.tar && rm -f /tmp/home_data.tar", "timeout": 300, "isolated": true, "allow_large_timeout": true}
+2026-06-27 22:34:21,376 - INFO - [-] :: [125067038032464] Response: 200 in 7.21 seconds
+2026-06-27 22:34:21,377 - INFO - [-] :: [125067038032464] Response successfully processed
+2026-06-27 22:34:21,377 - INFO - [-] :: [125067038032464] Response flushed to socket: 4311 bytes, ready-to-flush gap 0.000s

@@ -1,0 +1,51 @@
+========================================
+[2026-06-27 22:12:51] Starting copy operation
+Source: /home/ubuntu/.config/abacus-google-chrome
+Destination: /home/ubuntu/.config/task-google-chrome
+Mode: Full copy
+
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Preferences to /home/ubuntu/.config/task-google-chrome/Default/
+
+[2026-06-27 22:12:51] Copy operation completed
+========================================
+
+========================================
+[2026-06-29 22:15:32] Starting copy operation
+Source: /home/ubuntu/.config/abacus-google-chrome
+Destination: /home/ubuntu/.config/task-google-chrome
+Mode: Full copy
+
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Login Data to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Login Data-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Login Data For Account to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Login Data For Account-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Cookies to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Cookies-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Preferences to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Secure Preferences to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Web Data to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Web Data-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Trust Tokens to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Trust Tokens-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/LOCK to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Sessions to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/PersistentOriginTrials to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/ServerCertificate to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/ServerCertificate-journal to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/ClientCertificates to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Local Storage to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Default/Session Storage to /home/ubuntu/.config/task-google-chrome/Default/
+Copying /home/ubuntu/.config/abacus-google-chrome/Local State to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/Crowd Deny to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/FirstPartySetsPreloaded to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/OriginTrials to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/PrivacySandboxAttestationsPreloaded to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/SafetyTips to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/SSLErrorAssistant to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/TrustTokenKeyCommitments to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/first_party_sets.db to /home/ubuntu/.config/task-google-chrome/
+Copying /home/ubuntu/.config/abacus-google-chrome/first_party_sets.db-journal to /home/ubuntu/.config/task-google-chrome/
+
+[2026-06-29 22:15:32] Copy operation completed
+========================================
+
