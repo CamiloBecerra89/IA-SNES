@@ -78,6 +78,8 @@ la constante `RETRO_GAME` al inicio del script correspondiente.
 
 ## 🚀 Uso
 
+### Entrenamiento
+
 Cada script se ejecuta **por separado**:
 
 ```bash
@@ -105,7 +107,56 @@ aprendizaje real del juego** (sirve solo de prueba de integración).
 python3 train_mmx3.py --list-stages
 ```
 
-### Argumentos de la CLI
+---
+
+### 🎮 Evaluación / Visualización (Uso en emulador)
+
+Una vez entrenado un modelo, usa **`play.py`** para verlo jugar en tiempo real:
+
+```bash
+# Ver el modelo jugando DKC2 (abre ventana del emulador)
+python3 play.py --game dkc2 --model model_dkc2.pt
+
+# Jugar 3 episodios de Mega Man X desde un checkpoint de liga
+python3 play.py --game mmx --model league_mmx/boss_1024.pt --episodes 3
+
+# Grabar video del gameplay
+python3 play.py --game smw --model model_smw.pt --record gameplay_smw.mp4
+
+# Modo no determinista (el agente explora, no siempre toma la mejor acción)
+python3 play.py --game dkc1 --model model_dkc1.pt --no-deterministic
+
+# Ver desde un save state específico
+python3 play.py --game mmx2 --model model_mmx2.pt --state mmx2_sigma.state
+
+# Listar juegos disponibles
+python3 play.py --list-games
+```
+
+#### Argumentos de `play.py`
+
+| Argumento | Descripción |
+|---|---|
+| `--game` | ID del juego (`dkc1`, `dkc2`, `dkc3`, `smw`, `mmx`, `mmx2`, `mmx3`) |
+| `--model` | Ruta al modelo `.pt` (usa el default del juego si no se especifica) |
+| `--state` | Save state opcional (archivo `.state`) |
+| `--episodes` | Número de episodios a jugar (default: 1) |
+| `--fps` | Frames por segundo / velocidad (default: 60) |
+| `--no-deterministic` | Modo exploratorio (muestrea acciones en vez de tomar la mejor) |
+| `--record` | Grabar video en esta ruta (`.mp4`) - requiere `opencv-python` |
+| `--device` | `cpu` o `cuda` (auto-detecta si no se especifica) |
+
+#### Conexión a RetroArch
+
+Para usuarios avanzados que quieren usar **RetroArch** en lugar de `gym-retro`, consulta la guía detallada:
+
+📖 **[`retroarch_connection_guide.md`](retroarch_connection_guide.md)**
+
+> **Recomendación:** `play.py` con `gym-retro` es la opción más simple y funcional. RetroArch requiere configuración avanzada y tiene limitaciones en la API de scripting.
+
+---
+
+### Argumentos de la CLI (entrenamiento)
 
 | Argumento | Defecto | Descripción |
 |---|---|---|

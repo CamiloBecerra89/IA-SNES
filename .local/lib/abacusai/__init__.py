@@ -1,4 +1,5 @@
 from .abacus_api import AbacusApi
+from .ad_template import AdTemplate
 from .address import Address
 from .agent import Agent
 from .agent_chat_message import AgentChatMessage
@@ -21,14 +22,19 @@ from .app_user_group import AppUserGroup
 from .app_user_group_sign_in_token import AppUserGroupSignInToken
 from .application_connector import ApplicationConnector
 from .audio_gen_settings import AudioGenSettings
+from .audio_listener_transcript_search_result import AudioListenerTranscriptSearchResult
+from .audio_listener_transcript_search_results import AudioListenerTranscriptSearchResults
 from .audio_url_result import AudioUrlResult
 from .audit_log import AuditLog
+from .avatar import Avatar
+from .avatar_candidate import AvatarCandidate
 from .batch_prediction import BatchPrediction
 from .batch_prediction_version import BatchPredictionVersion
 from .batch_prediction_version_logs import BatchPredictionVersionLogs
 from .bot_info import BotInfo
 from .categorical_range_violation import CategoricalRangeViolation
 from .chat_message import ChatMessage
+from .chat_segment_artifact import ChatSegmentArtifact
 from .chat_session import ChatSession
 from .chatllm_computer import ChatllmComputer
 from .chatllm_computer_status import ChatllmComputerStatus
@@ -69,6 +75,7 @@ from .custom_metric_version import CustomMetricVersion
 from .custom_train_function_info import CustomTrainFunctionInfo
 from .daemon_task_conversation import DaemonTaskConversation
 from .daemon_task_instance import DaemonTaskInstance
+from .daemon_task_permissions import DaemonTaskPermissions
 from .data_consistency_duplication import DataConsistencyDuplication
 from .data_metrics import DataMetrics
 from .data_prep_logs import DataPrepLogs
@@ -150,9 +157,7 @@ from .generated_pit_feature_config_option import GeneratedPitFeatureConfigOption
 from .graph_dashboard import GraphDashboard
 from .holdout_analysis import HoldoutAnalysis
 from .holdout_analysis_version import HoldoutAnalysisVersion
-from .hosted_app import HostedApp
 from .hosted_app_container import HostedAppContainer
-from .hosted_app_file_read import HostedAppFileRead
 from .hosted_artifact import HostedArtifact
 from .hosted_database import HostedDatabase
 from .hosted_database_snapshot import HostedDatabaseSnapshot
@@ -183,6 +188,7 @@ from .mcp_server_connection import McpServerConnection
 from .mcp_server_query_result import McpServerQueryResult
 from .media_artifact import MediaArtifact
 from .media_project import MediaProject
+from .memory_bucket import MemoryBucket
 from .memory_options import MemoryOptions
 from .messaging_connector_response import MessagingConnectorResponse
 from .mobile_app_build_status import MobileAppBuildStatus
@@ -244,6 +250,7 @@ from .prediction_operator_version import PredictionOperatorVersion
 from .presentation_export_result import PresentationExportResult
 from .private_web_app_deployment import PrivateWebAppDeployment
 from .problem_type import ProblemType
+from .product_draft import ProductDraft
 from .project import Project
 from .project_config import ProjectConfig
 from .project_feature_group import ProjectFeatureGroup
@@ -263,6 +270,7 @@ from .regenerate_llm_external_application import RegenerateLlmExternalApplicatio
 from .regenerate_llm_option import RegenerateLlmOption
 from .resolved_feature_group_template import ResolvedFeatureGroupTemplate
 from .routing_action import RoutingAction
+from .rsi_task_run_history import RsiTaskRunHistory
 from .scene_image_result import SceneImageResult
 from .schema import Schema
 from .session_summary import SessionSummary
@@ -296,17 +304,24 @@ from .user_exception import UserException
 from .user_group_object_permission import UserGroupObjectPermission
 from .user_ssh_key import UserSshKey
 from .vertical import Vertical
+from .video_asset import VideoAsset
 from .video_gen_costs import VideoGenCosts
 from .video_gen_model import VideoGenModel
 from .video_gen_model_options import VideoGenModelOptions
 from .video_gen_settings import VideoGenSettings
 from .video_search_result import VideoSearchResult
 from .voice_gen_details import VoiceGenDetails
+from .web_app_api_key import WebAppApiKey
 from .web_app_conversation import WebAppConversation
 from .web_app_deployment import WebAppDeployment
 from .web_app_deployment_permission_dict import WebAppDeploymentPermissionDict
+from .web_app_development_cost import WebAppDevelopmentCost
 from .web_app_domain import WebAppDomain
+from .web_app_issue import WebAppIssue
 from .web_app_project import WebAppProject
+from .web_app_security_finding import WebAppSecurityFinding
+from .web_app_security_scan_info import WebAppSecurityScanInfo
+from .web_app_self_heal_info import WebAppSelfHealInfo
 from .web_page_response import WebPageResponse
 from .web_search_response import WebSearchResponse
 from .web_search_result import WebSearchResult
@@ -316,4 +331,4 @@ from .workflow_graph_node_details import WorkflowGraphNodeDetails
 from .workflow_node_template import WorkflowNodeTemplate
 
 
-__version__ = "1.4.102.post7418"
+__version__ = "1.4.106.post7718"

@@ -717,7 +717,7 @@ class BaseApiClient:
         client_options (ClientOptions): Optional API client configurations
         skip_version_check (bool): If true, will skip checking the server's current API version on initializing the client
     """
-    client_version = '1.4.102.post7418'
+    client_version = '1.4.106.post7718'
 
     def __init__(self, api_key: str = None, server: str = None, client_options: ClientOptions = None, skip_version_check: bool = False, include_tb: bool = False):
         self.api_key = api_key
@@ -1692,6 +1692,19 @@ class ReadOnlyClient(BaseApiClient):
             UnifiedConnector: The application connector with the authentication details."""
         return self._call_api('getUserConnectorAuth', 'GET', query_params={'service': service, 'scopes': scopes, 'genericOauthService': generic_oauth_service, 'configConnector': config_connector}, parse_type=UnifiedConnector)
 
+    def get_org_connector_auth(self, deployment_conversation_id: str = None) -> UnifiedConnector:
+        """Returns org-level connector auth bound to a deployment conversation. Currently
+
+        supports Slack only: the org bot token for a SLACK_TAG conversation.
+
+
+        Args:
+            deployment_conversation_id (str): The SLACK_TAG deployment conversation id used to resolve Slack context.
+
+        Returns:
+            UnifiedConnector: The org-level connector with the authentication details."""
+        return self._call_api('getOrgConnectorAuth', 'GET', query_params={'deploymentConversationId': deployment_conversation_id}, parse_type=UnifiedConnector)
+
     def get_user_mcp_connector_auth(self, mcp_server_name: str = None) -> ApplicationConnector:
         """Get the auth for a MCP connector
 
@@ -1809,6 +1822,15 @@ class ReadOnlyClient(BaseApiClient):
             max_width (int): Rescales the returned image so the width is less than or equal to the given maximum width, while preserving the aspect ratio.
             max_height (int): Rescales the returned image so the height is less than or equal to the given maximum height, while preserving the aspect ratio."""
         return self._proxy_request('getDocstoreImage', 'GET', query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height}, is_sync=True, streamable_response=True)
+
+    def get_docstore_video_thumbnail(self, doc_id: str, max_width: int = None, max_height: int = None) -> io.BytesIO:
+        """Return a still frame for a document store video by id.
+
+        Args:
+            doc_id (str): A unique Docstore string identifier for the video.
+            max_width (int): Rescales the returned frame so the width is less than or equal to the given maximum width, while preserving the aspect ratio.
+            max_height (int): Rescales the returned frame so the height is less than or equal to the given maximum height, while preserving the aspect ratio."""
+        return self._proxy_request('getDocstoreVideoThumbnail', 'GET', query_params={'docId': doc_id, 'maxWidth': max_width, 'maxHeight': max_height}, is_sync=True, streamable_response=True)
 
     def describe_train_test_data_split_feature_group(self, model_id: str) -> FeatureGroup:
         """Get the train and test data split for a trained model by its unique identifier. This is only supported for models with custom algorithms.
@@ -2739,7 +2761,11 @@ class ReadOnlyClient(BaseApiClient):
         return self._call_api('listModules', 'GET', query_params={}, parse_type=Module)
 
     def get_organization_secret(self, secret_key: str) -> OrganizationSecret:
-        """Gets a secret.
+        """Gets a secret. The secret value is only returned when called from an Abacus-managed
+
+        environment (an agent, usercode runtime, or hosted notebook owned by your organization,
+        or the organization's system API key); otherwise the value is masked.
+
 
         Args:
             secret_key (str): The secret key.
@@ -2748,16 +2774,18 @@ class ReadOnlyClient(BaseApiClient):
             OrganizationSecret: The secret."""
         return self._call_api('getOrganizationSecret', 'GET', query_params={'secretKey': secret_key}, parse_type=OrganizationSecret)
 
-    def list_organization_secrets(self, decrypt_value: bool = False, secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET) -> List[OrganizationSecret]:
-        """Lists all secrets for an organization.
+    def list_organization_secrets(self, secret_type: Union[OrganizationSecretType, str] = OrganizationSecretType.ORG_SECRET) -> List[OrganizationSecret]:
+        """Lists all secrets for an organization. Secret values are not decrypted; use
+
+        getOrganizationSecret to retrieve the value of a specific secret.
+
 
         Args:
-            decrypt_value (bool): Whether to decrypt the secret values.
             secret_type (OrganizationSecretType): Filter secrets by type. Use OrganizationSecretType enum values.
 
         Returns:
             list[OrganizationSecret]: List of secrets."""
-        return self._call_api('listOrganizationSecrets', 'GET', query_params={'decryptValue': decrypt_value, 'secretType': secret_type}, parse_type=OrganizationSecret)
+        return self._call_api('listOrganizationSecrets', 'GET', query_params={'secretType': secret_type}, parse_type=OrganizationSecret)
 
     def get_app_user_group_sign_in_token(self, user_group_id: str, email: str, name: str) -> AppUserGroupSignInToken:
         """Get a token for a user group user to sign in.
@@ -4778,7 +4806,7 @@ class ApiClient(ReadOnlyClient):
             ModelUpload: Collection of upload IDs to upload the model artifacts."""
         return self._call_api('createModelVersionFromLocalFiles', 'POST', query_params={}, body={'modelId': model_id, 'optionalArtifacts': optional_artifacts}, parse_type=ModelUpload)
 
-    def get_streaming_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, user_info: dict = None):
+    def get_streaming_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, user_info: dict = None):
         """Return an asynchronous generator which continues the conversation based on the input messages and search results.
 
         Args:
@@ -4794,6 +4822,7 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifying the query chat config override.
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
             user_info (dict): The information of the user to act on behalf of for user restricted data sources. """
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
@@ -4811,6 +4840,7 @@ class ApiClient(ReadOnlyClient):
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
+            'excludeThinkingSegments': exclude_thinking_segments,
             'userInfo': user_info
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
@@ -4819,7 +4849,7 @@ class ApiClient(ReadOnlyClient):
                 'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
         return sse_asynchronous_generator(f'{endpoint}/api/getStreamingChatResponse', headers, body)
 
-    def get_streaming_conversation_response(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, user_info: dict = None):
+    def get_streaming_conversation_response(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, user_info: dict = None):
         """Return an asynchronous generator which continues the conversation based on the input messages and search results.
 
         Args:
@@ -4837,6 +4867,7 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifying the query chat config override.
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
             user_info (dict): The information of the user to act on behalf of for user restricted data sources. """
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
@@ -4856,6 +4887,7 @@ class ApiClient(ReadOnlyClient):
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
             'includeSearchResults': include_search_results,
+            'excludeThinkingSegments': exclude_thinking_segments,
             'userInfo': user_info
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
@@ -4864,7 +4896,7 @@ class ApiClient(ReadOnlyClient):
                 'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
         return sse_asynchronous_generator(f'{endpoint}/api/getStreamingConversationResponse', headers, body)
 
-    def get_streaming_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, attachments: dict = None):
+    def get_streaming_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, attachments: dict = None):
         """Return an asynchronous generator which continues the conversation based on the input messages, search results, and uploaded binary data.
 
         Args:
@@ -4880,6 +4912,7 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifying the query chat config override.
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
             attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data. """
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
@@ -4896,7 +4929,8 @@ class ApiClient(ReadOnlyClient):
             'searchScoreCutoff': search_score_cutoff,
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
-            'includeSearchResults': include_search_results
+            'includeSearchResults': include_search_results,
+            'excludeThinkingSegments': exclude_thinking_segments
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
@@ -4904,7 +4938,7 @@ class ApiClient(ReadOnlyClient):
                 'Failed to resolve proxy endpoint. Please verify that the deployment ID and deployment token are valid.')
         return sse_asynchronous_generator_with_files(f'{endpoint}/api/getStreamingChatResponseWithBinaryData', headers, body, attachments)
 
-    def get_streaming_conversation_response_with_binary_data(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, attachments: dict = None):
+    def get_streaming_conversation_response_with_binary_data(self, deployment_token: str, deployment_id: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, ignore_documents: bool = False, include_search_results: bool = False, exclude_thinking_segments: bool = False, attachments: dict = None):
         """Return an asynchronous generator which continues the conversation based on the input message, search results, and uploaded binary data.
 
         Args:
@@ -4922,6 +4956,7 @@ class ApiClient(ReadOnlyClient):
             chat_config (dict): A dictionary specifying the query chat config override.
             ignore_documents (bool): If True, will ignore any documents and search results, and only use the messages to generate a response.
             include_search_results (bool): If True, will also return search results, if relevant.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the streaming output. Defaults to False.
             attachments (dict): A dictionary of binary data to use as input. The key is the filename, and the value is the binary data. """
         headers = {'APIKEY': self.api_key}
         if (system_message is not None) and ('behavior_instructions' not in (chat_config or {})):
@@ -4940,7 +4975,8 @@ class ApiClient(ReadOnlyClient):
             'searchScoreCutoff': search_score_cutoff,
             'chatConfig': chat_config,
             'ignoreDocuments': ignore_documents,
-            'includeSearchResults': include_search_results
+            'includeSearchResults': include_search_results,
+            'excludeThinkingSegments': exclude_thinking_segments
         }
         endpoint = self._get_proxy_endpoint(deployment_id, deployment_token)
         if endpoint is None:
@@ -6418,17 +6454,22 @@ class ApiClient(ReadOnlyClient):
         return self._call_api('createDatasetVersionFromDocumentReprocessing', 'POST', query_params={'datasetId': dataset_id}, body={'documentProcessingConfig': document_processing_config}, parse_type=DatasetVersion)
 
     def create_streaming_dataset(self, table_name: str, primary_key: str = None, update_timestamp_key: str = None, lookup_keys: list = None, version_limit: int = 30) -> Dataset:
-        """Creates a streaming dataset. Use a streaming dataset if your dataset is receiving information from multiple sources over an extended period of time.
+        """Creates an online feature group backed dataset that accepts writes over an extended period of time.
+
+        Legacy streaming datasets are deprecated: every dataset created by this method is an online
+        feature group. If no primary_key is provided, the feature group uses a default primary key
+        column and appended rows without a value for it get server-generated unique keys.
+
 
         Args:
             table_name (str): The feature group table name to create for this dataset.
             primary_key (str): The optional primary key column name for the dataset.
-            update_timestamp_key (str): Name of the feature which defines the update timestamp of the feature group. Used in concatenation and primary key deduplication. Only relevant if lookup keys are set.
-            lookup_keys (list): List of feature names which can be used in the lookup API to restrict the computation to a set of dataset rows. These feature names have to correspond to underlying dataset columns.
+            update_timestamp_key (str): Deprecated. Not supported for online feature groups.
+            lookup_keys (list): Deprecated. Not supported for online feature groups.
             version_limit (int): The number of recent versions to preserve for the dataset (minimum 30).
 
         Returns:
-            Dataset: The streaming dataset created."""
+            Dataset: The dataset created."""
         return self._call_api('createStreamingDataset', 'POST', query_params={}, body={'tableName': table_name, 'primaryKey': primary_key, 'updateTimestampKey': update_timestamp_key, 'lookupKeys': lookup_keys, 'versionLimit': version_limit}, parse_type=Dataset)
 
     def create_realtime_content_store(self, table_name: str, application_connector_id: str, dataset_config: Union[dict, ApplicationConnectorDatasetConfig] = None, realtime_content_store_config: Union[dict, RealtimeContentStoreConfig] = None) -> Dataset:
@@ -7769,24 +7810,7 @@ class ApiClient(ReadOnlyClient):
             deployment_id, deployment_token) if deployment_token else None
         return self._call_api('getRelatedItems', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'queryData': query_data, 'numItems': num_items, 'page': page, 'scalingFactors': scaling_factors, 'restrictItems': restrict_items, 'excludeItems': exclude_items}, server_override=prediction_url)
 
-    def get_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, user_info: dict = None) -> Dict:
-        """Return a chat response which continues the conversation based on the input messages and search results.
-
-        Args:
-            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
-            deployment_id (str): The unique identifier to a deployment created under the project.
-            messages (list): A list of chronologically ordered messages, starting with a user message and alternating sources. A message is a dict with attributes:     is_user (bool): Whether the message is from the user.      text (str): The message's text.
-            llm_name (str): Name of the specific LLM backend to use to power the chat experience
-            num_completion_tokens (int): Default for maximum number of tokens for chat answers
-            temperature (float): The generative LLM temperature
-            filter_key_values (dict): A dictionary mapping column names to a list of values to restrict the retrieved search results.
-            search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
-            chat_config (dict): A dictionary specifying the query chat config override."""
-        prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getChatResponse', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'messages': messages, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'userInfo': user_info}, server_override=prediction_url)
-
-    def get_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, attachments: None = None) -> Dict:
+    def get_chat_response(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, user_info: dict = None, exclude_thinking_segments: bool = False) -> Dict:
         """Return a chat response which continues the conversation based on the input messages and search results.
 
         Args:
@@ -7799,12 +7823,31 @@ class ApiClient(ReadOnlyClient):
             filter_key_values (dict): A dictionary mapping column names to a list of values to restrict the retrieved search results.
             search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
             chat_config (dict): A dictionary specifying the query chat config override.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False."""
+        prediction_url = self._get_prediction_endpoint(
+            deployment_id, deployment_token)
+        return self._call_api('getChatResponse', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'messages': messages, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'userInfo': user_info, 'excludeThinkingSegments': exclude_thinking_segments}, server_override=prediction_url)
+
+    def get_chat_response_with_binary_data(self, deployment_token: str, deployment_id: str, messages: list, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, exclude_thinking_segments: bool = False, attachments: None = None) -> Dict:
+        """Return a chat response which continues the conversation based on the input messages and search results.
+
+        Args:
+            deployment_token (str): The deployment token to authenticate access to created deployments. This token is only authorized to predict on deployments in this project, so it is safe to embed this model inside of an application or website.
+            deployment_id (str): The unique identifier to a deployment created under the project.
+            messages (list): A list of chronologically ordered messages, starting with a user message and alternating sources. A message is a dict with attributes:     is_user (bool): Whether the message is from the user.      text (str): The message's text.
+            llm_name (str): Name of the specific LLM backend to use to power the chat experience
+            num_completion_tokens (int): Default for maximum number of tokens for chat answers
+            temperature (float): The generative LLM temperature
+            filter_key_values (dict): A dictionary mapping column names to a list of values to restrict the retrieved search results.
+            search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
+            chat_config (dict): A dictionary specifying the query chat config override.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
             attachments (None): A dictionary of binary data to use to answer the queries."""
         prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getChatResponseWithBinaryData', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'messages': json.dumps(messages) if (messages is not None and not isinstance(messages, str)) else messages, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config}, files=attachments, server_override=prediction_url)
+            deployment_id, deployment_token)
+        return self._call_api('getChatResponseWithBinaryData', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, data={'messages': json.dumps(messages) if (messages is not None and not isinstance(messages, str)) else messages, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config, 'excludeThinkingSegments': json.dumps(exclude_thinking_segments) if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str)) else exclude_thinking_segments}, files=attachments, server_override=prediction_url)
 
-    def get_conversation_response(self, deployment_id: str, message: str, deployment_token: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, doc_infos: list = None, user_info: dict = None, execute_usercode_tool: bool = False) -> Dict:
+    def get_conversation_response(self, deployment_id: str, message: str, deployment_token: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, doc_infos: list = None, user_info: dict = None, execute_usercode_tool: bool = False, exclude_thinking_segments: bool = False) -> Dict:
         """Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
         Args:
@@ -7820,12 +7863,13 @@ class ApiClient(ReadOnlyClient):
             search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
             chat_config (dict): A dictionary specifiying the query chat config override.
             doc_infos (list): An optional list of documents use for the conversation. A keyword 'doc_id' is expected to be present in each document for retrieving contents from docstore.
-            execute_usercode_tool (bool): If True, will return the tool output in the response."""
+            execute_usercode_tool (bool): If True, will return the tool output in the response.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False."""
         prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getConversationResponse', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, body={'message': message, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'docInfos': doc_infos, 'userInfo': user_info, 'executeUsercodeTool': execute_usercode_tool}, server_override=prediction_url)
+            deployment_id, deployment_token)
+        return self._call_api('getConversationResponse', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, body={'message': message, 'deploymentConversationId': deployment_conversation_id, 'externalSessionId': external_session_id, 'llmName': llm_name, 'numCompletionTokens': num_completion_tokens, 'systemMessage': system_message, 'temperature': temperature, 'filterKeyValues': filter_key_values, 'searchScoreCutoff': search_score_cutoff, 'chatConfig': chat_config, 'docInfos': doc_infos, 'userInfo': user_info, 'executeUsercodeTool': execute_usercode_tool, 'excludeThinkingSegments': exclude_thinking_segments}, server_override=prediction_url)
 
-    def get_conversation_response_with_binary_data(self, deployment_id: str, deployment_token: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = 0.0, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, attachments: None = None) -> Dict:
+    def get_conversation_response_with_binary_data(self, deployment_id: str, deployment_token: str, message: str, deployment_conversation_id: str = None, external_session_id: str = None, llm_name: str = None, num_completion_tokens: int = None, system_message: str = None, temperature: float = None, filter_key_values: dict = None, search_score_cutoff: float = None, chat_config: dict = None, exclude_thinking_segments: bool = False, attachments: None = None) -> Dict:
         """Return a conversation response which continues the conversation based on the input message and deployment conversation id (if exists).
 
         Args:
@@ -7840,10 +7884,11 @@ class ApiClient(ReadOnlyClient):
             filter_key_values (dict): A dictionary mapping column names to a list of values to restrict the retrived search results.
             search_score_cutoff (float): Cutoff for the document retriever score. Matching search results below this score will be ignored.
             chat_config (dict): A dictionary specifiying the query chat config override.
+            exclude_thinking_segments (bool): If True, the model's thinking/reasoning text will be excluded from the response. Defaults to False.
             attachments (None): A dictionary of binary data to use to answer the queries."""
         prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
-        return self._call_api('getConversationResponseWithBinaryData', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, data={'message': json.dumps(message) if (message is not None and not isinstance(message, str)) else message, 'deploymentConversationId': json.dumps(deployment_conversation_id) if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str)) else deployment_conversation_id, 'externalSessionId': json.dumps(external_session_id) if (external_session_id is not None and not isinstance(external_session_id, str)) else external_session_id, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config}, files=attachments, server_override=prediction_url)
+            deployment_id, deployment_token)
+        return self._call_api('getConversationResponseWithBinaryData', 'POST', query_params={'deploymentId': deployment_id, 'deploymentToken': deployment_token}, data={'message': json.dumps(message) if (message is not None and not isinstance(message, str)) else message, 'deploymentConversationId': json.dumps(deployment_conversation_id) if (deployment_conversation_id is not None and not isinstance(deployment_conversation_id, str)) else deployment_conversation_id, 'externalSessionId': json.dumps(external_session_id) if (external_session_id is not None and not isinstance(external_session_id, str)) else external_session_id, 'llmName': json.dumps(llm_name) if (llm_name is not None and not isinstance(llm_name, str)) else llm_name, 'numCompletionTokens': json.dumps(num_completion_tokens) if (num_completion_tokens is not None and not isinstance(num_completion_tokens, str)) else num_completion_tokens, 'systemMessage': json.dumps(system_message) if (system_message is not None and not isinstance(system_message, str)) else system_message, 'temperature': json.dumps(temperature) if (temperature is not None and not isinstance(temperature, str)) else temperature, 'filterKeyValues': json.dumps(filter_key_values) if (filter_key_values is not None and not isinstance(filter_key_values, str)) else filter_key_values, 'searchScoreCutoff': json.dumps(search_score_cutoff) if (search_score_cutoff is not None and not isinstance(search_score_cutoff, str)) else search_score_cutoff, 'chatConfig': json.dumps(chat_config) if (chat_config is not None and not isinstance(chat_config, str)) else chat_config, 'excludeThinkingSegments': json.dumps(exclude_thinking_segments) if (exclude_thinking_segments is not None and not isinstance(exclude_thinking_segments, str)) else exclude_thinking_segments}, files=attachments, server_override=prediction_url)
 
     def get_deep_agent_response(self, message: str, deployment_conversation_id: str = None) -> Dict:
         """Return a DeepAgent response with generated files if any, based on the input message.
@@ -8167,7 +8212,7 @@ class ApiClient(ReadOnlyClient):
         Returns:
             list[DocumentRetrieverLookupResult]: The relevant documentation results found from the document retriever."""
         prediction_url = self._get_prediction_endpoint(
-            deployment_id, deployment_token) if deployment_token else None
+            deployment_id, deployment_token)
         return self._call_api('lookupMatches', 'POST', query_params={'deploymentToken': deployment_token, 'deploymentId': deployment_id}, body={'data': data, 'filters': filters, 'num': num, 'resultColumns': result_columns, 'maxWords': max_words, 'numRetrievalMarginWords': num_retrieval_margin_words, 'maxWordsPerChunk': max_words_per_chunk, 'scoreMultiplierColumn': score_multiplier_column, 'minScore': min_score, 'requiredPhrases': required_phrases, 'filterClause': filter_clause, 'crowdingLimits': crowding_limits, 'includeTextSearch': include_text_search}, parse_type=DocumentRetrieverLookupResult, server_override=prediction_url)
 
     def get_completion(self, deployment_token: str, deployment_id: str, prompt: str) -> Dict:
@@ -8389,10 +8434,10 @@ class ApiClient(ReadOnlyClient):
         return self._call_api('upsertMultipleItemEmbeddings', 'POST', query_params={'streamingToken': streaming_token}, body={'modelId': model_id, 'upserts': upserts, 'catalogId': catalog_id}, server_override=prediction_url)
 
     def append_data(self, feature_group_id: str, streaming_token: str, data: dict):
-        """Appends new data into the feature group for a given lookup key recordId.
+        """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if the data does not include one.
 
         Args:
-            feature_group_id (str): Unique string identifier for the streaming feature group to record data to.
+            feature_group_id (str): Unique string identifier for the streaming or online feature group to record data to.
             streaming_token (str): The streaming token for authenticating requests.
             data (dict): The data to record as a JSON object."""
         prediction_url = self._get_streaming_endpoint(
@@ -8400,10 +8445,10 @@ class ApiClient(ReadOnlyClient):
         return self._call_api('appendData', 'POST', query_params={'streamingToken': streaming_token}, body={'featureGroupId': feature_group_id, 'data': data}, server_override=prediction_url)
 
     def append_multiple_data(self, feature_group_id: str, streaming_token: str, data: list):
-        """Appends new data into the feature group for a given lookup key recordId.
+        """Appends new data into the feature group for a given lookup key recordId. For online feature groups, a value is generated for the primary key if a row does not include one.
 
         Args:
-            feature_group_id (str): Unique string identifier of the streaming feature group to record data to.
+            feature_group_id (str): Unique string identifier of the streaming or online feature group to record data to.
             streaming_token (str): Streaming token for authenticating requests.
             data (list): Data to record, as a list of JSON objects."""
         prediction_url = self._get_streaming_endpoint(
@@ -9090,22 +9135,22 @@ class ApiClient(ReadOnlyClient):
             deployment_id (str): The deployment this conversation belongs to. This is required if not logged in."""
         return self._proxy_request('renameDeploymentConversation', 'POST', query_params={'deploymentId': deployment_id}, body={'deploymentConversationId': deployment_conversation_id, 'name': name}, is_sync=True)
 
-    def set_organization_network_policy(self, enabled: bool = False, egress_fqdns: list = None, egress_cidrs: list = None) -> OrganizationNetworkPolicy:
+    def set_organization_network_policy(self, enabled: bool = False, egress_fqdns: list = None) -> OrganizationNetworkPolicy:
         """Set the organization's egress network policy (Agent Firewall) for agent computers.
 
-        The baseline is allow-all; the policy lists the hostnames and IP ranges to block. Entries are
-        validated and the change is reconciled onto the organization's agent computers within a few
+        The baseline is allow-all; the policy lists the hostnames to block. Entries are validated and the
+        whole request is rejected (nothing is written) if any entry is malformed or is a reserved hostname
+        (see below). Accepted changes are reconciled onto the organization's agent computers within a few
         minutes (not synchronously).
 
 
         Args:
             enabled (bool): Whether to enforce the denylist. When False the policy is stored but not enforced.
-            egress_fqdns (list): Exact hostnames to block (no wildcards), e.g. ['ads.tracker.net'].
-            egress_cidrs (list): IPv4 addresses or CIDR ranges to block, e.g. ['203.0.113.0/24'].
+            egress_fqdns (list): Hostnames to block. An exact hostname (e.g. 'ads.tracker.net') blocks that name only; a wildcard (e.g. '*.tracker.net') blocks the domain and all its subdomains at any depth. Only a single leading '*.' is supported. Reserved names required by the organization's own computers (e.g. *.cluster.local, cloud metadata, platform APIs) are rejected.
 
         Returns:
             OrganizationNetworkPolicy: The organization's egress denylist after the update."""
-        return self._proxy_request('setOrganizationNetworkPolicy', 'POST', query_params={}, body={'enabled': enabled, 'egressFqdns': egress_fqdns, 'egressCidrs': egress_cidrs}, parse_type=OrganizationNetworkPolicy, is_sync=True)
+        return self._proxy_request('setOrganizationNetworkPolicy', 'POST', query_params={}, body={'enabled': enabled, 'egressFqdns': egress_fqdns}, parse_type=OrganizationNetworkPolicy, is_sync=True)
 
     def add_user_group_object_permission(self, object_id: str, user_group_id: str, object_type: str, permission: str = 'ALL'):
         """Add user group object permission for any object type.
@@ -9153,7 +9198,7 @@ class ApiClient(ReadOnlyClient):
             user_group_id (str): The ID of the App User Group."""
         return self._call_api('deleteAppUserGroup', 'DELETE', query_params={'userGroupId': user_group_id})
 
-    def invite_users_to_app_user_group(self, user_group_id: str, emails: List) -> ExternalInvite:
+    def invite_users_to_app_user_group(self, user_group_id: str, emails: List, role: str = None) -> ExternalInvite:
         """Invite users to an App User Group. This method will send the specified email addresses an invitation link to join a specific user group.
 
         This will allow them to use any chatbots that this user group has access to.
@@ -9162,10 +9207,11 @@ class ApiClient(ReadOnlyClient):
         Args:
             user_group_id (str): The ID of the App User Group to invite the user to.
             emails (List): The email addresses to invite to your user group.
+            role (str): The role to assign the invited users. One of 'chatOnly', 'developer', or 'appOnly'. Defaults to the organization default when unset.
 
         Returns:
             ExternalInvite: The response of the invitation. This will contain the emails that were successfully invited and the emails that were not."""
-        return self._call_api('inviteUsersToAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'emails': emails}, parse_type=ExternalInvite)
+        return self._call_api('inviteUsersToAppUserGroup', 'POST', query_params={}, body={'userGroupId': user_group_id, 'emails': emails, 'role': role}, parse_type=ExternalInvite)
 
     def add_users_to_app_user_group(self, user_group_id: str, user_emails: list):
         """Adds users to a App User Group.
