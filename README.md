@@ -156,6 +156,73 @@ Para usuarios avanzados que quieren usar **RetroArch** en lugar de `gym-retro`, 
 
 ---
 
+### 📊 Evaluación Avanzada y Benchmarking
+
+Para análisis detallado del rendimiento de tus modelos, usa **`evaluate.py`**:
+
+#### Evaluación por Curriculum
+
+Prueba el modelo en **todos los niveles** del curriculum y genera métricas por nivel:
+
+```bash
+# Evaluar en todos los niveles de DKC2
+python3 evaluate.py --game dkc2 --model model_dkc2.pt --curriculum
+
+# Con más episodios por nivel
+python3 evaluate.py --game mmx --model model_mmx.pt --curriculum --episodes 5
+```
+
+**Métricas generadas por nivel:**
+- Reward promedio
+- Frames promedio (duración)
+- Tasa de éxito
+- Distribución de acciones
+
+#### Comparación de Modelos
+
+Compara el rendimiento de múltiples modelos en el mismo nivel:
+
+```bash
+# Comparar modelo principal vs checkpoints de liga
+python3 evaluate.py --game smw --compare model_smw.pt league_smw/yoshi_256.pt league_smw/boss_512.pt
+
+# En un nivel específico
+python3 evaluate.py --game dkc1 --compare model_dkc1.pt model_dkc1_old.pt --state dkc1_krool.state
+```
+
+Genera un **ranking automático** de modelos por reward promedio.
+
+#### Benchmark de Liga
+
+Evalúa **todos los checkpoints** guardados en el directorio de liga:
+
+```bash
+# Benchmark completo de todos los checkpoints
+python3 evaluate.py --game mmx2 --benchmark
+
+# Con más episodios y salida JSON
+python3 evaluate.py --game dkc3 --benchmark --episodes 5 --output benchmark_dkc3.json --format json
+```
+
+#### Reportes de Entrenamiento
+
+Genera reportes visuales de tus sesiones de entrenamiento:
+
+```bash
+# Durante el entrenamiento, guarda el log
+python3 train_dkc2.py --timesteps 500000 --workers 8 2>&1 | tee training_dkc2.log
+
+# Genera el reporte
+python3 training_session_reporter.py training_dkc2.log --output session_report.md
+```
+
+El reporte incluye:
+- Progreso de loss y reward
+- Snapshots de liga generados por skill
+- Evolución temporal del entrenamiento
+
+---
+
 ### Argumentos de la CLI (entrenamiento)
 
 | Argumento | Defecto | Descripción |
