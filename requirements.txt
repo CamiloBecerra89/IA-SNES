@@ -27,6 +27,7 @@ opencv-python>=4.5
 #        python3 -m retro.import /ruta/a/tus/roms/
 #
 # 2) Integraciones esperadas por estos scripts (nombre de juego en retro):
+#    -- SNES --
 #        DonkeyKongCountry-Snes    (train_dkc1.py)
 #        DonkeyKongCountry2-Snes   (train_dkc2.py)
 #        DonkeyKongCountry3-Snes   (train_dkc3.py)
@@ -34,7 +35,18 @@ opencv-python>=4.5
 #        MegaManX-Snes             (train_mmx.py)
 #        MegaManX2-Snes            (train_mmx2.py)
 #        MegaManX3-Snes            (train_mmx3.py)
+#        KillerInstinct-Snes       (train_ki.py)
+#        Battletoads-Snes          (train_battletoads.py)
+#    -- NES (Mega Man clasico) --
+#        MegaMan-Nes               (train_mm1.py)
+#        MegaMan2-Nes              (train_mm2.py)
+#        MegaMan3-Nes              (train_mm3.py)
+#        MegaMan4-Nes              (train_mm4.py)
+#        MegaMan5-Nes              (train_mm5.py)
+#        MegaMan6-Nes              (train_mm6.py)
 #    Algunos nombres pueden variar segun tu version de gym-retro / integraciones.
+#    Los juegos NES y (a veces) KI/Battletoads NO vienen en la data por defecto
+#    de stable-retro: probablemente necesites una integracion custom (ver 3).
 #    Verifica con:  python3 -c "import retro; print(retro.data.list_games())"
 #
 # 3) Si una integracion no existe en tu instalacion, puedes crear una

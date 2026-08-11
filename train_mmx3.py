@@ -62,6 +62,7 @@ GAME_CODE   = "MMX3"
 GAME_TITLE  = "Mega Man X3"
 RETRO_GAME  = "MegaManX3-Snes"      # nombre de la integracion en gym-retro
 DEFAULT_STATE = "mmx3_intro.state"
+PLATFORM    = "snes"        # "snes" (12 botones) o "nes" (9 botones)
 N_ACTIONS   = 12                    # acciones logicas (ver ACTION_MEANINGS)
 FRAME_STACK = 4
 FRAME_SIZE  = 84
@@ -424,9 +425,31 @@ def _preprocess(frame):
     return g[yi][:, xi].astype(np.uint8)
 
 
-# Mapeo de las 12 acciones logicas a botones SNES de gym-retro.
-# Orden de botones retro SNES: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]
+# Mapeo de las 12 acciones logicas a botones de gym-retro.
+# El MODELO siempre tiene N_ACTIONS=12 acciones logicas: la arquitectura NO
+# cambia entre plataformas. Solo esta capa de traduccion se adapta al layout
+# fisico del control (SNES=12 botones, NES=9 botones).
+#
+#   SNES: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]
+#   NES : [B, null, SELECT, START, UP, DOWN, LEFT, RIGHT, A]
 def _logical_to_buttons(a):
+    if PLATFORM == "nes":
+        # El NES solo tiene A y B. Las acciones logicas extra de SNES
+        # (X_SHOOT, Y_DASH, L, R, SPECIAL) se colapsan a los equivalentes NES.
+        b = [0] * 9
+        if a == 1:  b[6] = 1                   # LEFT
+        elif a == 2: b[7] = 1                  # RIGHT
+        elif a == 3: b[4] = 1                  # UP
+        elif a == 4: b[5] = 1                  # DOWN
+        elif a == 5: b[8] = 1                  # A (salto)
+        elif a == 6: b[0] = 1                  # B (disparo/accion)
+        elif a == 7: b[0] = 1                  # X_SHOOT -> B (disparo NES)
+        elif a == 8: b[8] = 1; b[7] = 1        # dash -> salto + derecha
+        elif a == 9: pass                      # L n/a en NES
+        elif a == 10: pass                     # R n/a en NES
+        elif a == 11: b[0] = 1; b[8] = 1       # SPECIAL -> disparo + salto
+        return b
+    # SNES (12 botones) — comportamiento original intacto
     b = [0] * 12
     if a == 1:  b[6] = 1                       # LEFT
     elif a == 2: b[7] = 1                      # RIGHT

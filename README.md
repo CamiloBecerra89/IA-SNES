@@ -1,4 +1,4 @@
-# 🎮 Entrenamiento RL por juego (SNES · gym-retro · PyTorch)
+# 🎮 Entrenamiento RL por juego (SNES + NES · gym-retro · PyTorch)
 
 Colección de **scripts de entrenamiento independientes**, uno por juego. Cada
 script entrena **un modelo único** para su juego y contiene **toda la
@@ -13,10 +13,34 @@ arquitectura** (no dependen entre sí ni de ningún módulo compartido):
 | `train_mmx.py`  | Mega Man X            | SNES | `model_mmx.pt` |
 | `train_mmx2.py` | Mega Man X2           | SNES | `model_mmx2.pt` |
 | `train_mmx3.py` | Mega Man X3           | SNES | `model_mmx3.pt` |
+| `train_ki.py`   | Killer Instinct       | SNES | `model_ki.pt` |
+| `train_battletoads.py` | Battletoads    | SNES | `model_bt.pt` |
+| `train_mm1.py`  | Mega Man              | NES  | `model_mm1.pt` |
+| `train_mm2.py`  | Mega Man 2            | NES  | `model_mm2.pt` |
+| `train_mm3.py`  | Mega Man 3            | NES  | `model_mm3.pt` |
+| `train_mm4.py`  | Mega Man 4            | NES  | `model_mm4.pt` |
+| `train_mm5.py`  | Mega Man 5            | NES  | `model_mm5.pt` |
+| `train_mm6.py`  | Mega Man 6            | NES  | `model_mm6.pt` |
+
+**15 juegos** en total. La arquitectura RL (PPO, action masking, curriculum,
+league, scheduler) es **idéntica** para todos; lo único que cambia por juego es
+el mapa de RAM, el reward shaping y las etapas de curriculum.
+
+> 🎛️ **SNES vs NES — misma arquitectura, distinto control.** El modelo siempre
+> usa **12 acciones lógicas**; solo la capa `_logical_to_buttons` se adapta al
+> layout físico del control: **SNES = 12 botones**, **NES = 9 botones** (A/B).
+> Esto se controla con el campo `PLATFORM` en cada script — la red neuronal
+> **no cambia** entre plataformas.
 
 > ⚠️ **Mega Man X4, X5, X6 son de PlayStation (PSX), no SNES.** No se incluye un
 > script SNES para ellos. Consulta **[`psx_games_guide.md`](psx_games_guide.md)**
 > para saber cómo adaptarlos manteniendo esta misma arquitectura.
+
+> 📝 **Nota sobre direcciones RAM / integraciones:** las direcciones RAM de los
+> juegos NES, Killer Instinct y Battletoads son valores **de referencia** y
+> deben verificarse con un memory scanner (igual que el resto del proyecto).
+> Los juegos NES y KI/Battletoads normalmente requieren una **integración
+> custom** en gym-retro. Ver `requirements.txt`.
 
 ---
 

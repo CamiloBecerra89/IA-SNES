@@ -111,6 +111,61 @@ CURRICULUM = {
         {"name": "Doppler Stage", "state": "mmx3_dopA.state", "skill": "advanced_movement"},
         {"name": "Sigma Final", "state": "mmx3_sigma.state", "skill": "boss"},
     ],
+    "ki": [
+        {"name": "Jago (spar)", "state": "ki_jago.state", "skill": "neutral"},
+        {"name": "Combo Trials", "state": "ki_combo.state", "skill": "combo"},
+        {"name": "Fulgore Duel", "state": "ki_fulgore.state", "skill": "zoning"},
+        {"name": "Eyedol Boss", "state": "ki_eyedol.state", "skill": "boss"},
+    ],
+    "battletoads": [
+        {"name": "Ragnarok Canyon", "state": "bt_ragnarok.state", "skill": "movement"},
+        {"name": "Wookie Hole", "state": "bt_wookie.state", "skill": "combat"},
+        {"name": "Turbo Tunnel", "state": "bt_turbo.state", "skill": "speeder"},
+        {"name": "Rat Race", "state": "bt_ratrace.state", "skill": "timing"},
+        {"name": "Dark Queen Boss", "state": "bt_queen.state", "skill": "boss"},
+    ],
+    "mm1": [
+        {"name": "Stage Start", "state": "mm1_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm1_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm1_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm1_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm1_wilyb.state", "skill": "boss"},
+    ],
+    "mm2": [
+        {"name": "Stage Start", "state": "mm2_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm2_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm2_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm2_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm2_wilyb.state", "skill": "boss"},
+    ],
+    "mm3": [
+        {"name": "Stage Start", "state": "mm3_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm3_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm3_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm3_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm3_wilyb.state", "skill": "boss"},
+    ],
+    "mm4": [
+        {"name": "Stage Start", "state": "mm4_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm4_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm4_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm4_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm4_wilyb.state", "skill": "boss"},
+    ],
+    "mm5": [
+        {"name": "Stage Start", "state": "mm5_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm5_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm5_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm5_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm5_wilyb.state", "skill": "boss"},
+    ],
+    "mm6": [
+        {"name": "Stage Start", "state": "mm6_start.state", "skill": "movement"},
+        {"name": "Mid Platforming", "state": "mm6_mid.state", "skill": "platforming"},
+        {"name": "Robot Master", "state": "mm6_rm.state", "skill": "boss"},
+        {"name": "Wily Stage", "state": "mm6_wily.state", "skill": "platforming"},
+        {"name": "Wily Boss", "state": "mm6_wilyb.state", "skill": "boss"},
+    ],
 }
 
 
@@ -120,10 +175,11 @@ CURRICULUM = {
 class EvalEnv:
     """Entorno de evaluación sin visualización (más rápido)."""
     
-    def __init__(self, game_id, state=None):
+    def __init__(self, game_id, state=None, platform="snes"):
         from collections import deque
         self.game_id = game_id
         self.state = state
+        self.platform = platform
         self.frames = deque(maxlen=FRAME_STACK)
         
         if not _HAS_RETRO:
@@ -142,7 +198,7 @@ class EvalEnv:
         return np.stack(self.frames, axis=0)
     
     def step(self, action):
-        buttons = _logical_to_buttons(int(action))
+        buttons = _logical_to_buttons(int(action), self.platform)
         obs, reward, done, info = self.env.step(buttons)
         self.frames.append(_preprocess(obs))
         return np.stack(self.frames, axis=0), reward, done, info
@@ -229,7 +285,8 @@ class ModelEvaluator:
         if self.model is None:
             raise RuntimeError("Debes cargar un modelo primero con load_model()")
         
-        env = EvalEnv(self.game_info["retro_game"], state=state)
+        env = EvalEnv(self.game_info["retro_game"], state=state,
+                      platform=self.game_info.get("platform", "snes"))
         metrics = EpisodeMetrics()
         
         obs = env.reset()

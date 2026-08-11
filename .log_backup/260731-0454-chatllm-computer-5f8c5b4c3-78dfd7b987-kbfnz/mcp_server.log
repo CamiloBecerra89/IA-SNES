@@ -1,0 +1,8 @@
+/opt/computersetup/mcp_server.py:83: UserWarning: Field name "schema" in "ToolInfo" shadows an attribute in parent "BaseModel"
+  class ToolInfo(BaseModel):
+/opt/computersetup/mcp_server.py:83: UserWarning: Field name "schema" in "ToolInfo" shadows an attribute in parent "BaseModel"
+  class ToolInfo(BaseModel):
+INFO:uvicorn.error:Started server process [48]
+INFO:uvicorn.error:Waiting for application startup.
+INFO:uvicorn.error:Application startup complete.
+INFO:uvicorn.error:Uvicorn running on http://0.0.0.0:2345 (Press CTRL+C to quit)

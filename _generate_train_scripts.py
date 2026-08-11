@@ -79,6 +79,7 @@ GAME_CODE   = "@@GAME_CODE@@"
 GAME_TITLE  = "@@GAME_TITLE@@"
 RETRO_GAME  = "@@RETRO_GAME@@"      # nombre de la integracion en gym-retro
 DEFAULT_STATE = "@@DEFAULT_STATE@@"
+PLATFORM    = "@@PLATFORM@@"        # "snes" (12 botones) o "nes" (9 botones)
 N_ACTIONS   = 12                    # acciones logicas (ver ACTION_MEANINGS)
 FRAME_STACK = 4
 FRAME_SIZE  = 84
@@ -352,9 +353,31 @@ def _preprocess(frame):
     return g[yi][:, xi].astype(np.uint8)
 
 
-# Mapeo de las 12 acciones logicas a botones SNES de gym-retro.
-# Orden de botones retro SNES: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]
+# Mapeo de las 12 acciones logicas a botones de gym-retro.
+# El MODELO siempre tiene N_ACTIONS=12 acciones logicas: la arquitectura NO
+# cambia entre plataformas. Solo esta capa de traduccion se adapta al layout
+# fisico del control (SNES=12 botones, NES=9 botones).
+#
+#   SNES: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]
+#   NES : [B, null, SELECT, START, UP, DOWN, LEFT, RIGHT, A]
 def _logical_to_buttons(a):
+    if PLATFORM == "nes":
+        # El NES solo tiene A y B. Las acciones logicas extra de SNES
+        # (X_SHOOT, Y_DASH, L, R, SPECIAL) se colapsan a los equivalentes NES.
+        b = [0] * 9
+        if a == 1:  b[6] = 1                   # LEFT
+        elif a == 2: b[7] = 1                  # RIGHT
+        elif a == 3: b[4] = 1                  # UP
+        elif a == 4: b[5] = 1                  # DOWN
+        elif a == 5: b[8] = 1                  # A (salto)
+        elif a == 6: b[0] = 1                  # B (disparo/accion)
+        elif a == 7: b[0] = 1                  # X_SHOOT -> B (disparo NES)
+        elif a == 8: b[8] = 1; b[7] = 1        # dash -> salto + derecha
+        elif a == 9: pass                      # L n/a en NES
+        elif a == 10: pass                     # R n/a en NES
+        elif a == 11: b[0] = 1; b[8] = 1       # SPECIAL -> disparo + salto
+        return b
+    # SNES (12 botones) — comportamiento original intacto
     b = [0] * 12
     if a == 1:  b[6] = 1                       # LEFT
     elif a == 2: b[7] = 1                      # RIGHT
@@ -1200,50 +1223,327 @@ LEAGUE_DKC3 = '["movement", "helicopter", "animal_buddy", "barrel_cannon", "boss
 
 
 # =============================================================================
+# KILLER INSTINCT (SNES) — juego de pelea 1v1
+# =============================================================================
+ANALYZER_KI = '''class StateAnalyzer:
+    """Killer Instinct (SNES). Juego de pelea. En lugar de progreso
+    horizontal, el objetivo es reducir la vida del rival, encadenar combos
+    y ganar rounds. Se recompensa el dano infligido, los combos y ganar el
+    round; se penaliza recibir dano y perder rounds."""
+
+    def __init__(self):
+        self.combo_frames = 0
+        self.distance_history = deque(maxlen=120)  # historial de HP rival
+
+    def update(self, ram):
+        if ram[RAM.COMBO_COUNT] > 0:
+            self.combo_frames += 1
+        else:
+            self.combo_frames = 0
+
+    def get_action_mask(self, ram):
+        mask = np.ones(N_ACTIONS, dtype=np.float32)
+        # En un juego de pelea todas las acciones son validas casi siempre.
+        # Durante el "KO/round transition" congelamos el movimiento.
+        if ram[RAM.ROUND_STATE] != 0x01:   # 0x01 = combate activo
+            mask[1] = mask[2] = mask[3] = mask[4] = 0
+        return mask
+
+    def get_reward(self, ram, prev_ram):
+        reward = 0.0
+        # Dano infligido al rival (su HP baja)
+        if ram[RAM.ENEMY_HP] < prev_ram[RAM.ENEMY_HP]:
+            reward += (prev_ram[RAM.ENEMY_HP] - ram[RAM.ENEMY_HP]) * 0.5
+        self.distance_history.append(int(ram[RAM.ENEMY_HP]))
+        # Dano recibido (nuestro HP baja)
+        if ram[RAM.PLAYER_HP] < prev_ram[RAM.PLAYER_HP]:
+            reward -= (prev_ram[RAM.PLAYER_HP] - ram[RAM.PLAYER_HP]) * 0.5
+        # Mantener/incrementar combo
+        if ram[RAM.COMBO_COUNT] > prev_ram[RAM.COMBO_COUNT]:
+            reward += 3.0 + ram[RAM.COMBO_COUNT] * 0.5
+        # Ganar un round
+        if ram[RAM.ROUNDS_WON] > prev_ram[RAM.ROUNDS_WON]:
+            reward += 50.0
+        # Perder un round
+        if ram[RAM.ROUNDS_LOST] > prev_ram[RAM.ROUNDS_LOST]:
+            reward -= 40.0
+        return reward'''
+
+RAM_KI = '''    PLAYER_HP    = 0x1804   # vida del jugador (0-...) [verificar con scanner]
+    ENEMY_HP     = 0x1904   # vida del rival
+    COMBO_COUNT  = 0x1830   # contador de combo actual
+    ROUNDS_WON   = 0x1850   # rounds ganados por el jugador
+    ROUNDS_LOST  = 0x1950   # rounds ganados por el rival
+    ROUND_STATE  = 0x1800   # 0x01 = combate activo
+    PLAYER_X     = 0x1810
+    ENEMY_X      = 0x1910'''
+
+STAGES_KI = '''[
+    {"name": "KI: Jago (spar)",       "save_state": "ki_jago.state",    "priority": 1.0, "skill": "neutral"},
+    {"name": "KI: Combo Trials",      "save_state": "ki_combo.state",   "priority": 1.6, "skill": "combo"},
+    {"name": "KI: Fulgore Duel",      "save_state": "ki_fulgore.state", "priority": 2.0, "skill": "zoning"},
+    {"name": "KI: Eyedol Boss",       "save_state": "ki_eyedol.state",  "priority": 2.8, "skill": "boss"},
+]'''
+
+LEAGUE_KI = '["neutral", "combo", "zoning", "boss"]'
+
+
+# =============================================================================
+# BATTLETOADS (SNES) — beat 'em up con niveles de scroll variados
+# =============================================================================
+ANALYZER_BT = '''class StateAnalyzer:
+    """Battletoads (SNES). Beat 'em up con tramos muy variados
+    (peleas, Turbo Tunnel de velocidad, escalada). Se recompensa el progreso,
+    derrotar enemigos y sobrevivir; se penaliza perder vidas. En tramos de
+    scroll rapido (speeder-bike) el reflejo/timing es crucial."""
+
+    def __init__(self):
+        self.speeder_frames = 0
+        self.distance_history = deque(maxlen=120)
+
+    def update(self, ram):
+        if ram[RAM.SPEEDER_MODE] == 0x01:
+            self.speeder_frames += 1
+        else:
+            self.speeder_frames = 0
+
+    def get_action_mask(self, ram):
+        mask = np.ones(N_ACTIONS, dtype=np.float32)
+        # En el Turbo Tunnel (speeder-bike) solo importan salto/esquivar
+        # y arriba/abajo de carril; bloquear ataques que no aplican.
+        if ram[RAM.SPEEDER_MODE] == 0x01:
+            mask[6] = 0     # B (golpe) no aplica en la moto
+            mask[7] = 0     # X (disparo) no aplica
+            mask[5] = 1     # salto/esquiva disponible
+        return mask
+
+    def get_reward(self, ram, prev_ram):
+        reward = 0.0
+        px = ram[RAM.X_POS_LO] + ram[RAM.X_POS_HI] * 256
+        ppx = prev_ram[RAM.X_POS_LO] + prev_ram[RAM.X_POS_HI] * 256
+        reward += (px - ppx) * 0.1
+        self.distance_history.append(px)
+        # Derrotar enemigos (baja el contador de enemigos en pantalla)
+        if ram[RAM.ENEMY_COUNT] < prev_ram[RAM.ENEMY_COUNT]:
+            reward += 5.0
+        # Perder vida
+        if ram[RAM.LIVES] < prev_ram[RAM.LIVES]:
+            reward -= 25.0
+        # Perder HP
+        if ram[RAM.PLAYER_HP] < prev_ram[RAM.PLAYER_HP]:
+            reward -= 5.0
+        # Sobrevivir el Turbo Tunnel es muy valioso
+        if self.speeder_frames > 0 and ram[RAM.SPEEDER_MODE] == 0x01:
+            reward += 0.1
+        # Dano al boss
+        if ram[RAM.BOSS_HP] < prev_ram[RAM.BOSS_HP]:
+            reward += 12.0
+        return reward'''
+
+RAM_BT = '''    X_POS_LO, X_POS_HI = 0x0500, 0x0501   # [verificar con scanner]
+    PLAYER_HP    = 0x0520
+    LIVES        = 0x0530
+    ENEMY_COUNT  = 0x0560   # enemigos activos en pantalla
+    SPEEDER_MODE = 0x0570   # 0x01 = tramo Turbo Tunnel / speeder-bike
+    BOSS_HP      = 0x05A0'''
+
+STAGES_BT = '''[
+    {"name": "BT: Ragnarok Canyon",   "save_state": "bt_ragnarok.state", "priority": 1.0, "skill": "movement"},
+    {"name": "BT: Wookie Hole",       "save_state": "bt_wookie.state",   "priority": 1.4, "skill": "combat"},
+    {"name": "BT: Turbo Tunnel",      "save_state": "bt_turbo.state",    "priority": 2.2, "skill": "speeder"},
+    {"name": "BT: Rat Race",          "save_state": "bt_ratrace.state",  "priority": 2.0, "skill": "timing"},
+    {"name": "BT: Dark Queen Boss",   "save_state": "bt_queen.state",    "priority": 2.8, "skill": "boss"},
+]'''
+
+LEAGUE_BT = '["movement", "combat", "speeder", "timing", "boss"]'
+
+
+# =============================================================================
+# MEGA MAN 1-6 (NES) — plataforma/accion clasica (A=salto, B=disparo)
+# =============================================================================
+# Nota: los NES Mega Man no tienen dash ni carga (eso llego con X en SNES).
+# Las direcciones RAM aqui son valores comunes de referencia y DEBEN
+# verificarse con un memory scanner por juego (la RAM del NES es 0x0000-0x07FF).
+def _make_mm_nes(hp_addr, boss_hp_addr, lives_addr, xlo, xhi, weapon_addr):
+    analyzer = '''class StateAnalyzer:
+    """Mega Man (NES). A=salto, B=disparo. No hay dash ni carga.
+    Se recompensa progreso, dano al boss, recoger armas/items y disparar
+    con proposito; se penaliza perder vida/HP. El cambio de arma (SELECT en
+    el juego real) se abstrae: el agente aprende a usar el disparo estandar."""
+
+    def __init__(self):
+        self.distance_history = deque(maxlen=120)
+
+    def update(self, ram):
+        pass
+
+    def get_action_mask(self, ram):
+        mask = np.ones(N_ACTIONS, dtype=np.float32)
+        # El NES no tiene L/R ni un segundo boton de accion util aqui:
+        # deshabilitamos las acciones logicas que no existen fisicamente.
+        mask[9] = 0     # L
+        mask[10] = 0    # R
+        mask[8] = 0     # dash (no existe en NES Mega Man clasico)
+        return mask
+
+    def get_reward(self, ram, prev_ram):
+        reward = 0.0
+        px = ram[RAM.X_POS_LO] + ram[RAM.X_POS_HI] * 256
+        ppx = prev_ram[RAM.X_POS_LO] + prev_ram[RAM.X_POS_HI] * 256
+        reward += (px - ppx) * 0.1                      # progreso horizontal
+        self.distance_history.append(px)
+        # Perder vida
+        if ram[RAM.LIVES] < prev_ram[RAM.LIVES]:
+            reward -= 25.0
+        # Perder HP
+        if ram[RAM.PLAYER_HP] < prev_ram[RAM.PLAYER_HP]:
+            reward -= (prev_ram[RAM.PLAYER_HP] - ram[RAM.PLAYER_HP]) * 0.3
+        # Dano al boss (Robot Master / Wily)
+        if ram[RAM.BOSS_HP] < prev_ram[RAM.BOSS_HP]:
+            reward += 12.0
+        # Conseguir un arma nueva al derrotar un Robot Master
+        if ram[RAM.WEAPON] != prev_ram[RAM.WEAPON]:
+            reward += 5.0
+        return reward'''
+    ram = ('''    X_POS_LO, X_POS_HI = %s, %s   # [verificar con scanner]
+    PLAYER_HP          = %s
+    BOSS_HP            = %s
+    LIVES              = %s
+    WEAPON             = %s''' % (xlo, xhi, hp_addr, boss_hp_addr, lives_addr, weapon_addr))
+    return analyzer, ram
+
+def _mm_stages(code, prefix):
+    return ('''[
+    {"name": "%s: Stage Start",     "save_state": "%s_start.state",  "priority": 1.0, "skill": "movement"},
+    {"name": "%s: Mid Platforming", "save_state": "%s_mid.state",    "priority": 1.4, "skill": "platforming"},
+    {"name": "%s: Robot Master",    "save_state": "%s_rm.state",     "priority": 2.2, "skill": "boss"},
+    {"name": "%s: Wily Stage",      "save_state": "%s_wily.state",   "priority": 2.6, "skill": "platforming"},
+    {"name": "%s: Wily Boss",       "save_state": "%s_wilyb.state",  "priority": 3.0, "skill": "boss"},
+]''' % (code, prefix, code, prefix, code, prefix, code, prefix, code, prefix))
+
+LEAGUE_MM = '["movement", "platforming", "boss"]'
+
+# Direcciones RAM de referencia por juego (verificar con memory scanner).
+# (hp, boss_hp, lives, x_lo, x_hi, weapon)
+_MM_RAM = {
+    "MM1": ("0x006A", "0x006B", "0x00A6", "0x0460", "0x0480", "0x006C"),
+    "MM2": ("0x06C0", "0x06C1", "0x00A8", "0x0460", "0x0480", "0x00A9"),
+    "MM3": ("0x00A2", "0x00A3", "0x00AE", "0x0460", "0x0480", "0x00A0"),
+    "MM4": ("0x00B0", "0x00B1", "0x00A9", "0x0460", "0x0480", "0x00AF"),
+    "MM5": ("0x00B0", "0x00B1", "0x00A9", "0x0460", "0x0480", "0x00AF"),
+    "MM6": ("0x00A2", "0x00A3", "0x00A9", "0x0460", "0x0480", "0x00A0"),
+}
+
+ANALYZER_MM1, RAM_MM1 = _make_mm_nes(*[_MM_RAM["MM1"][i] for i in (0,1,2,3,4,5)])
+ANALYZER_MM2, RAM_MM2 = _make_mm_nes(*[_MM_RAM["MM2"][i] for i in (0,1,2,3,4,5)])
+ANALYZER_MM3, RAM_MM3 = _make_mm_nes(*[_MM_RAM["MM3"][i] for i in (0,1,2,3,4,5)])
+ANALYZER_MM4, RAM_MM4 = _make_mm_nes(*[_MM_RAM["MM4"][i] for i in (0,1,2,3,4,5)])
+ANALYZER_MM5, RAM_MM5 = _make_mm_nes(*[_MM_RAM["MM5"][i] for i in (0,1,2,3,4,5)])
+ANALYZER_MM6, RAM_MM6 = _make_mm_nes(*[_MM_RAM["MM6"][i] for i in (0,1,2,3,4,5)])
+
+STAGES_MM1 = _mm_stages("MM1", "mm1")
+STAGES_MM2 = _mm_stages("MM2", "mm2")
+STAGES_MM3 = _mm_stages("MM3", "mm3")
+STAGES_MM4 = _mm_stages("MM4", "mm4")
+STAGES_MM5 = _mm_stages("MM5", "mm5")
+STAGES_MM6 = _mm_stages("MM6", "mm6")
+
+
+# =============================================================================
 # CONFIG POR JUEGO
 # =============================================================================
 GAMES = {
     "train_dkc1.py": {
-        "GAME_CODE": "DKC1", "GAME_TITLE": "Donkey Kong Country",
+        "GAME_CODE": "DKC1", "GAME_TITLE": "Donkey Kong Country", "PLATFORM": "snes",
         "RETRO_GAME": "DonkeyKongCountry-Snes", "DEFAULT_STATE": "dkc1_jungle.state",
         "RAM_CLASS": RAM_DKC1, "ANALYZER_CLASS": ANALYZER_DKC1,
         "STAGES": STAGES_DKC1, "LEAGUE_SKILLS": LEAGUE_DKC1,
     },
     "train_dkc2.py": {
-        "GAME_CODE": "DKC2", "GAME_TITLE": "Donkey Kong Country 2",
+        "GAME_CODE": "DKC2", "GAME_TITLE": "Donkey Kong Country 2", "PLATFORM": "snes",
         "RETRO_GAME": "DonkeyKongCountry2-Snes", "DEFAULT_STATE": "dkc2_pirate.state",
         "RAM_CLASS": RAM_DKC2, "ANALYZER_CLASS": ANALYZER_DKC2,
         "STAGES": STAGES_DKC2, "LEAGUE_SKILLS": LEAGUE_DKC2,
     },
     "train_smw.py": {
-        "GAME_CODE": "SMW", "GAME_TITLE": "Super Mario World",
+        "GAME_CODE": "SMW", "GAME_TITLE": "Super Mario World", "PLATFORM": "snes",
         "RETRO_GAME": "SuperMarioWorld-Snes", "DEFAULT_STATE": "smw_yi1.state",
         "RAM_CLASS": RAM_SMW, "ANALYZER_CLASS": ANALYZER_SMW,
         "STAGES": STAGES_SMW, "LEAGUE_SKILLS": LEAGUE_SMW,
     },
     "train_mmx.py": {
-        "GAME_CODE": "MMX", "GAME_TITLE": "Mega Man X",
+        "GAME_CODE": "MMX", "GAME_TITLE": "Mega Man X", "PLATFORM": "snes",
         "RETRO_GAME": "MegaManX-Snes", "DEFAULT_STATE": "mmx_intro.state",
         "RAM_CLASS": RAM_MMX, "ANALYZER_CLASS": ANALYZER_MMX,
         "STAGES": STAGES_MMX, "LEAGUE_SKILLS": LEAGUE_MMX,
     },
     "train_mmx2.py": {
-        "GAME_CODE": "MMX2", "GAME_TITLE": "Mega Man X2",
+        "GAME_CODE": "MMX2", "GAME_TITLE": "Mega Man X2", "PLATFORM": "snes",
         "RETRO_GAME": "MegaManX2-Snes", "DEFAULT_STATE": "mmx2_intro.state",
         "RAM_CLASS": RAM_MMX2, "ANALYZER_CLASS": ANALYZER_MMX2,
         "STAGES": STAGES_MMX2, "LEAGUE_SKILLS": LEAGUE_MMX2,
     },
     "train_mmx3.py": {
-        "GAME_CODE": "MMX3", "GAME_TITLE": "Mega Man X3",
+        "GAME_CODE": "MMX3", "GAME_TITLE": "Mega Man X3", "PLATFORM": "snes",
         "RETRO_GAME": "MegaManX3-Snes", "DEFAULT_STATE": "mmx3_intro.state",
         "RAM_CLASS": RAM_MMX3, "ANALYZER_CLASS": ANALYZER_MMX3,
         "STAGES": STAGES_MMX3, "LEAGUE_SKILLS": LEAGUE_MMX3,
     },
     "train_dkc3.py": {
-        "GAME_CODE": "DKC3", "GAME_TITLE": "Donkey Kong Country 3",
+        "GAME_CODE": "DKC3", "GAME_TITLE": "Donkey Kong Country 3", "PLATFORM": "snes",
         "RETRO_GAME": "DonkeyKongCountry3-Snes", "DEFAULT_STATE": "dkc3_lakeside.state",
         "RAM_CLASS": RAM_DKC3, "ANALYZER_CLASS": ANALYZER_DKC3,
         "STAGES": STAGES_DKC3, "LEAGUE_SKILLS": LEAGUE_DKC3,
+    },
+    # ---- Nuevos: SNES ----
+    "train_ki.py": {
+        "GAME_CODE": "KI", "GAME_TITLE": "Killer Instinct", "PLATFORM": "snes",
+        "RETRO_GAME": "KillerInstinct-Snes", "DEFAULT_STATE": "ki_jago.state",
+        "RAM_CLASS": RAM_KI, "ANALYZER_CLASS": ANALYZER_KI,
+        "STAGES": STAGES_KI, "LEAGUE_SKILLS": LEAGUE_KI,
+    },
+    "train_battletoads.py": {
+        "GAME_CODE": "BT", "GAME_TITLE": "Battletoads (SNES)", "PLATFORM": "snes",
+        "RETRO_GAME": "Battletoads-Snes", "DEFAULT_STATE": "bt_ragnarok.state",
+        "RAM_CLASS": RAM_BT, "ANALYZER_CLASS": ANALYZER_BT,
+        "STAGES": STAGES_BT, "LEAGUE_SKILLS": LEAGUE_BT,
+    },
+    # ---- Nuevos: NES (Mega Man clasico 1-6) ----
+    "train_mm1.py": {
+        "GAME_CODE": "MM1", "GAME_TITLE": "Mega Man", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan-Nes", "DEFAULT_STATE": "mm1_start.state",
+        "RAM_CLASS": RAM_MM1, "ANALYZER_CLASS": ANALYZER_MM1,
+        "STAGES": STAGES_MM1, "LEAGUE_SKILLS": LEAGUE_MM,
+    },
+    "train_mm2.py": {
+        "GAME_CODE": "MM2", "GAME_TITLE": "Mega Man 2", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan2-Nes", "DEFAULT_STATE": "mm2_start.state",
+        "RAM_CLASS": RAM_MM2, "ANALYZER_CLASS": ANALYZER_MM2,
+        "STAGES": STAGES_MM2, "LEAGUE_SKILLS": LEAGUE_MM,
+    },
+    "train_mm3.py": {
+        "GAME_CODE": "MM3", "GAME_TITLE": "Mega Man 3", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan3-Nes", "DEFAULT_STATE": "mm3_start.state",
+        "RAM_CLASS": RAM_MM3, "ANALYZER_CLASS": ANALYZER_MM3,
+        "STAGES": STAGES_MM3, "LEAGUE_SKILLS": LEAGUE_MM,
+    },
+    "train_mm4.py": {
+        "GAME_CODE": "MM4", "GAME_TITLE": "Mega Man 4", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan4-Nes", "DEFAULT_STATE": "mm4_start.state",
+        "RAM_CLASS": RAM_MM4, "ANALYZER_CLASS": ANALYZER_MM4,
+        "STAGES": STAGES_MM4, "LEAGUE_SKILLS": LEAGUE_MM,
+    },
+    "train_mm5.py": {
+        "GAME_CODE": "MM5", "GAME_TITLE": "Mega Man 5", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan5-Nes", "DEFAULT_STATE": "mm5_start.state",
+        "RAM_CLASS": RAM_MM5, "ANALYZER_CLASS": ANALYZER_MM5,
+        "STAGES": STAGES_MM5, "LEAGUE_SKILLS": LEAGUE_MM,
+    },
+    "train_mm6.py": {
+        "GAME_CODE": "MM6", "GAME_TITLE": "Mega Man 6", "PLATFORM": "nes",
+        "RETRO_GAME": "MegaMan6-Nes", "DEFAULT_STATE": "mm6_start.state",
+        "RAM_CLASS": RAM_MM6, "ANALYZER_CLASS": ANALYZER_MM6,
+        "STAGES": STAGES_MM6, "LEAGUE_SKILLS": LEAGUE_MM,
     },
 }
 

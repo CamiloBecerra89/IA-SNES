@@ -1,0 +1,7 @@
+[Fri Jul 31 04:30:39 UTC 2026] : load abacusai.tar.gz to /home/ubuntu/.local/lib from https://static.abacus.ai/python_client/abacusai-1.4.106.post7718.tar.gz
+Attempting to download abacusai from https://static.abacus.ai/python_client/abacusai-1.4.106.post7718.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  386k  100  386k    0     0  6905k      0 --:--:-- --:--:-- --:--:-- 7035k
+[Fri Jul 31 04:30:40 UTC 2026] : abacusai SDK installed to /home/ubuntu/.local/lib/abacusai
+[Fri Jul 31 04:30:40 UTC 2026] : abacusai setup complete

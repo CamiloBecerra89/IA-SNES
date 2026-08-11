@@ -87,6 +87,62 @@ GAMES = {
         "default_state": "mmx3_intro.state",
         "default_model": "model_mmx3.pt",
     },
+    "ki": {
+        "name": "Killer Instinct",
+        "retro_game": "KillerInstinct-Snes",
+        "default_state": "ki_jago.state",
+        "default_model": "model_ki.pt",
+        "platform": "snes",
+    },
+    "battletoads": {
+        "name": "Battletoads (SNES)",
+        "retro_game": "Battletoads-Snes",
+        "default_state": "bt_ragnarok.state",
+        "default_model": "model_bt.pt",
+        "platform": "snes",
+    },
+    "mm1": {
+        "name": "Mega Man (NES)",
+        "retro_game": "MegaMan-Nes",
+        "default_state": "mm1_start.state",
+        "default_model": "model_mm1.pt",
+        "platform": "nes",
+    },
+    "mm2": {
+        "name": "Mega Man 2 (NES)",
+        "retro_game": "MegaMan2-Nes",
+        "default_state": "mm2_start.state",
+        "default_model": "model_mm2.pt",
+        "platform": "nes",
+    },
+    "mm3": {
+        "name": "Mega Man 3 (NES)",
+        "retro_game": "MegaMan3-Nes",
+        "default_state": "mm3_start.state",
+        "default_model": "model_mm3.pt",
+        "platform": "nes",
+    },
+    "mm4": {
+        "name": "Mega Man 4 (NES)",
+        "retro_game": "MegaMan4-Nes",
+        "default_state": "mm4_start.state",
+        "default_model": "model_mm4.pt",
+        "platform": "nes",
+    },
+    "mm5": {
+        "name": "Mega Man 5 (NES)",
+        "retro_game": "MegaMan5-Nes",
+        "default_state": "mm5_start.state",
+        "default_model": "model_mm5.pt",
+        "platform": "nes",
+    },
+    "mm6": {
+        "name": "Mega Man 6 (NES)",
+        "retro_game": "MegaMan6-Nes",
+        "default_state": "mm6_start.state",
+        "default_model": "model_mm6.pt",
+        "platform": "nes",
+    },
 }
 
 N_ACTIONS = 12
@@ -150,9 +206,26 @@ def _preprocess(frame):
     return g[yi][:, xi].astype(np.uint8)
 
 
-def _logical_to_buttons(a):
-    """Convierte acción lógica (0-11) a botones SNES de gym-retro.
-    Orden: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]"""
+def _logical_to_buttons(a, platform="snes"):
+    """Convierte acción lógica (0-11) a botones de gym-retro.
+    El modelo siempre usa 12 acciones lógicas; solo esta capa de traducción
+    se adapta al control físico.
+      SNES: [B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R]
+      NES : [B, null, SELECT, START, UP, DOWN, LEFT, RIGHT, A]"""
+    if platform == "nes":
+        b = [0] * 9
+        if a == 1:  b[6] = 1                   # LEFT
+        elif a == 2: b[7] = 1                  # RIGHT
+        elif a == 3: b[4] = 1                  # UP
+        elif a == 4: b[5] = 1                  # DOWN
+        elif a == 5: b[8] = 1                  # A (salto)
+        elif a == 6: b[0] = 1                  # B (disparo/acción)
+        elif a == 7: b[0] = 1                  # X_SHOOT -> B
+        elif a == 8: b[8] = 1; b[7] = 1        # dash -> salto + derecha
+        elif a == 9: pass                      # L n/a
+        elif a == 10: pass                     # R n/a
+        elif a == 11: b[0] = 1; b[8] = 1       # SPECIAL -> disparo + salto
+        return b
     b = [0] * 12
     if a == 1:  b[6] = 1                       # LEFT
     elif a == 2: b[7] = 1                      # RIGHT
@@ -174,10 +247,11 @@ def _logical_to_buttons(a):
 class PlayEnv:
     """Wrapper ligero sobre gym-retro para evaluación/visualización."""
     
-    def __init__(self, game_id, state=None, render=True):
+    def __init__(self, game_id, state=None, render=True, platform="snes"):
         self.game_id = game_id
         self.state = state
         self.render_mode = render
+        self.platform = platform
         self.frames = deque(maxlen=FRAME_STACK)
         
         kwargs = {"game": game_id}
@@ -196,7 +270,7 @@ class PlayEnv:
         return np.stack(self.frames, axis=0)
     
     def step(self, action):
-        buttons = _logical_to_buttons(int(action))
+        buttons = _logical_to_buttons(int(action), self.platform)
         obs, reward, done, info = self.env.step(buttons)
         self.frames.append(_preprocess(obs))
         return np.stack(self.frames, axis=0), reward, done, info
@@ -286,7 +360,8 @@ def play(game_key, model_path, state=None, episodes=1, deterministic=True,
     print(f"✅ Modelo cargado desde {model_path}")
     
     # Crear entorno
-    env = PlayEnv(game_info["retro_game"], state=state, render=True)
+    env = PlayEnv(game_info["retro_game"], state=state, render=True,
+                  platform=game_info.get("platform", "snes"))
     
     # Grabador de video (opcional)
     recorder = VideoRecorder(record_path, fps=fps) if record_path else None
